@@ -1,6 +1,6 @@
 {
-  "version": "1.1.0",
-  "notes": "Offline messages, chats-only home, invite code in Settings, multi-select photos/videos, professional UI",
+  "version": "1.2.0",
+  "notes": "WhatsApp-style ticks (blue only when seen), read receipts on/off, notifications on/off",
   "bundleUrl": "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/bundle.html",
-  "sha256": "5e8c1cfef4b05193ab90d65ae88acd98f4be0cb95e615d852c30ce4ba59ac6f5"
+  "sha256": "184543343582763a87284a80ecda1432a9afe2cb767a9fffec83704bed9648a1"
 }

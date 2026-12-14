@@ -8,7 +8,7 @@ const core = html.split("/*CORE-START*/")[1].split("/*CORE-END*/")[0];
 const fn = new Function(core + `
   return { bytesToCode, normalizeCode, b64encode, b64decode, splitChunks,
            compareVersion, mqttPacket, mqttParse, mqttParsePublish,
-           mqttEncStr, mqttEncLen };`);
+           mqttEncStr, mqttEncLen, shouldSendSeen, tickState };`);
 const C = fn();
 
 // code format
@@ -89,5 +89,18 @@ const Eve = await identity();
 const keyEve = await shared(Eve, A.pubJwk);
 await assert.rejects(subtle.decrypt({ name: "AES-GCM", iv }, keyEve, ct));
 console.log("e2e encryption ok");
+
+// blue ticks only when actually viewing the chat
+assert.equal(C.shouldSendSeen(true, true, true, true, false), true);
+assert.equal(C.shouldSendSeen(true, false, true, true, false), false); // app background
+assert.equal(C.shouldSendSeen(true, true, false, true, false), false); // chat not open
+assert.equal(C.shouldSendSeen(true, true, true, false, false), false); // other chat
+assert.equal(C.shouldSendSeen(false, true, true, true, false), false); // receipts off
+assert.equal(C.shouldSendSeen(true, true, true, true, true), false);   // lock screen
+assert.equal(C.tickState("queued"), "clock");
+assert.equal(C.tickState("sent"), "grey-single");
+assert.equal(C.tickState("delivered"), "grey-double");
+assert.equal(C.tickState("seen"), "blue-double");
+console.log("tick logic ok");
 
 console.log("ALL CORE TESTS PASSED");

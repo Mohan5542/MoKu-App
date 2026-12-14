@@ -45,6 +45,8 @@ import java.util.List;
  */
 public class MainActivity extends Activity {
 
+    static volatile boolean isForeground = false;
+
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
     private SharedPreferences prefs;
@@ -144,6 +146,18 @@ public class MainActivity extends Activity {
         }
 
         webView.loadUrl("https://moku.app/");
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        isForeground = true;
+    }
+
+    @Override
+    protected void onPause() {
+        isForeground = false;
+        super.onPause();
     }
 
     private InputStream openBundle() throws Exception {
@@ -292,9 +306,24 @@ public class MainActivity extends Activity {
                                 .setContentText(body)
                                 .setAutoCancel(true)
                                 .setContentIntent(pi)
+                                .setDefaults(android.app.Notification.DEFAULT_SOUND
+                                        | android.app.Notification.DEFAULT_VIBRATE)
                                 .build();
                 nm.notify((int) (System.currentTimeMillis() % 100000), n);
             } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface
+        public void setNotifyTopic(String topic) {
+            prefs.edit().putString(
+                    KeepAliveService.PREF_NOTIFY_TOPIC, topic).apply();
+            startKeepAlive();
+        }
+
+        @JavascriptInterface
+        public void setNotificationsEnabled(boolean on) {
+            prefs.edit().putBoolean(
+                    KeepAliveService.PREF_NOTIFICATIONS, on).apply();
         }
 
         @JavascriptInterface

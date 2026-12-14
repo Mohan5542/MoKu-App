@@ -26,8 +26,17 @@ Private chat app for two phones. No account, no phone number, **no database**,
 - Home screen is the chats list only; invite code, add-by-code and all
   settings live in the Settings tab. Photos and videos can be multi-selected
   and sent together. Long-press a message for reactions, reply, copy, delete.
-- Extras: typing indicator, delivered/seen ticks, online status, app-lock
-  PIN, screenshot blocking, delete chat.
+- WhatsApp-style ticks: single grey = sent, double grey = delivered to the
+  other phone, **blue double only when they actually open and view the chat**.
+  Read receipts can be turned off in Settings (then neither side sees blue
+  ticks, like WhatsApp).
+- Notifications on/off in Settings. With the v1.2 APK, a native background
+  listener posts a sound notification when a message arrives while the app
+  is closed (it cannot read messages — they stay end-to-end encrypted).
+  If the phone itself is offline or off, the notification arrives when
+  connectivity returns, same as WhatsApp.
+- Extras: typing indicator, online status, app-lock PIN, screenshot
+  blocking, reactions, reply, delete chat.
 
 ## In-app auto update
 
@@ -51,7 +60,7 @@ whole app is one HTML bundle (`app/src/main/assets/bundle.html`).
 Requires JDK 17 + Android SDK (build-tools 35, platform android-35):
 
 ```bash
-./build-apk.sh   # produces MoKu-v1.0.apk
+./build-apk.sh   # produces MoKu-v1.2.apk
 ```
 
 The signing keystore is generated locally at `tools/certs/moku.keystore`

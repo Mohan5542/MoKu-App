@@ -342,6 +342,16 @@ label{font-size:13px;color:var(--muted);display:block;margin:0 0 7px 2px}
           <div class="st2"><b>App lock PIN</b><span id="pinStatus">Off</span></div>
           <span>›</span>
         </div>
+        <div class="setrow" id="notifRow">
+          <div class="si">🔔</div>
+          <div class="st2"><b>Notifications</b><span>Alert when a message arrives, online or offline</span></div>
+          <div class="switch" id="notifSwitch"></div>
+        </div>
+        <div class="setrow" id="receiptsRow">
+          <div class="si">✓✓</div>
+          <div class="st2"><b>Read receipts (blue ticks)</b><span>Off = no blue ticks for either side, like WhatsApp</span></div>
+          <div class="switch" id="receiptsSwitch"></div>
+        </div>
         <div class="setrow" id="secureRow">
           <div class="si">🛡️</div>
           <div class="st2"><b>Block screenshots</b><span>Screenshots and screen recording blocked in MoKu</span></div>
@@ -368,7 +378,7 @@ label{font-size:13px;color:var(--muted);display:block;margin:0 0 7px 2px}
 <input type="file" id="filePicker" style="display:none">
 <script>
 "use strict";
-const BUNDLE_VERSION = "1.1.0";
+const BUNDLE_VERSION = "1.2.0";
 const UPDATE_BASE = "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/";
 const BROKERS = [
   "wss://broker.emqx.io:8084/mqtt",
@@ -437,6 +447,17 @@ function mqttParse(buf){ // returns {type, flags, body} or null if incomplete
   return { type: buf[0] >> 4, flags: buf[0] & 15,
            body: buf.subarray(i, i + len), total: i + len };
 }
+function shouldSendSeen(receiptsOn, visible, chatActive, samePeer, locked){
+  // Blue ticks ONLY when the person is actually looking at this chat:
+  // receipts enabled, app in foreground, this chat open, not on lock screen.
+  return !!(receiptsOn && visible && chatActive && samePeer && !locked);
+}
+function tickState(status){ // WhatsApp tick semantics
+  if (status === "seen") return "blue-double";
+  if (status === "delivered") return "grey-double";
+  if (status === "sent") return "grey-single";
+  return "clock";
+}
 function mqttParsePublish(flags, body){
   const tlen = (body[0] << 8) | body[1];
   const topic = new TextDecoder().decode(body.subarray(2, 2 + tlen));
@@ -457,6 +478,30 @@ function toast(msg){
   const t = $("toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2800);
 }
+const receiptsOn = () => localStorage.getItem("moku_receipts") !== "0";
+const notifOn = () => localStorage.getItem("moku_notifications") !== "0";
+function isViewingChat(peerCode){
+  return shouldSendSeen(receiptsOn(),
+    document.visibilityState === "visible",
+    $("chatScreen").classList.contains("active"),
+    currentChat === peerCode,
+    $("lockScreen").classList.contains("active"));
+}
+async function sendSeenIfViewing(peerCode){
+  if (!isViewingChat(peerCode)) return;
+  const msgs = (await dbAll("messages"))
+    .filter(m => m.peer === peerCode && m.dir === "peer")
+    .sort((a, b) => b.ts - a.ts);
+  if (msgs[0])
+    sendEncrypted(peerCode, { kind: "seen", refId: msgs[0].id }, false)
+      .catch(() => {});
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible"){
+    if (currentChat) sendSeenIfViewing(currentChat);
+    flushOutbox();
+  }
+});
 function fmtTime(ts){
   const d = new Date(ts);
   return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -825,6 +870,7 @@ async function onChatAccept(data){
   flushOutbox();
 }
 function notify(title, body){
+  if (!notifOn()) return;
   if (Native && Native.notify) Native.notify(title, body);
 }
 
@@ -842,10 +888,27 @@ async function markMessageStatus(msgId, status){
 }
 function tickHtml(m){
   if (m.dir !== "me") return "";
-  if (m.status === "seen") return `<span class="tick" style="color:#7df0ff">✓✓</span>`;
-  if (m.status === "delivered") return `<span class="tick">✓✓</span>`;
-  if (m.status === "sent") return `<span class="tick">✓</span>`;
+  const t = tickState(m.status);
+  if (t === "blue-double") return `<span class="tick" style="color:#53bdeb">✓✓</span>`;
+  if (t === "grey-double") return `<span class="tick">✓✓</span>`;
+  if (t === "grey-single") return `<span class="tick">✓</span>`;
   return `<span class="tick">🕐</span>`;
+}
+async function markUpTo(peerCode, refId, status){
+  // WhatsApp semantics: a delivered/seen confirmation for the newest
+  // message also covers every earlier message in that chat.
+  const ref = await dbGet("messages", refId);
+  const all = await dbAll("messages");
+  for (const m of all){
+    if (m.peer !== peerCode || m.dir !== "me") continue;
+    if (ref && m.ts > ref.ts) continue;
+    if (m.status === "seen") continue;
+    if (status === "delivered" && m.status === "delivered") continue;
+    m.status = status;
+    await dbPut("messages", m);
+    const el = document.querySelector(`[data-tick="${m.id}"]`);
+    if (el) el.innerHTML = tickHtml(m);
+  }
 }
 async function queueOrSend(peerCode, obj){
   const enc = await encryptFor(peerCode, obj);
@@ -909,10 +972,13 @@ function blobToDataUrl(blob){
 async function onIncomingMessage(peerCode, obj){
   if (obj.kind === "typing"){ showTyping(peerCode); return; }
   if (obj.kind === "delivered"){
-    markMessageStatus(obj.refId, "delivered"); clearOutboxFor(obj.refId); return;
+    markUpTo(peerCode, obj.refId, "delivered");
+    clearOutboxFor(obj.refId); return;
   }
   if (obj.kind === "seen"){
-    markMessageStatus(obj.refId, "seen"); clearOutboxFor(obj.refId); return;
+    // If my read receipts are off, I also don't see blue ticks (WhatsApp).
+    if (receiptsOn()) markUpTo(peerCode, obj.refId, "seen");
+    clearOutboxFor(obj.refId); return;
   }
   if (obj.kind === "reaction"){
     const m = await dbGet("messages", obj.refId);
@@ -970,15 +1036,21 @@ async function onFileChunk(peerCode, obj){
   afterIncoming(peerCode, m, true);
 }
 function afterIncoming(peerCode, m, alreadyShown = false){
+  // Delivered (double tick) as soon as the message reaches this phone.
   sendEncrypted(peerCode, { kind: "delivered", refId: m.id }, false)
     .catch(() => {});
-  if (currentChat === peerCode){
-    if (!alreadyShown){ appendBubble(m); scrollMsgs(); }
-    sendEncrypted(peerCode, { kind: "seen", refId: m.id }, false).catch(() => {});
+  const viewing = isViewingChat(peerCode);
+  if (currentChat === peerCode && !alreadyShown){
+    appendBubble(m); scrollMsgs();
+  }
+  if (viewing){
+    // Blue tick only now: user is looking at this chat right now.
+    sendEncrypted(peerCode, { kind: "seen", refId: m.id }, false)
+      .catch(() => {});
   } else {
     peers[peerCode].unread = (peers[peerCode].unread || 0) + 1;
     savePeers();
-    notify(peers[peerCode].name, previewText(m));
+    if (notifOn()) notify(peers[peerCode].name, previewText(m));
   }
   updateLastMessage(m);
   renderChatList();
@@ -1085,10 +1157,9 @@ async function openChat(code){
   updateChatHeadStatus();
   showScreen("chatScreen");
   await renderMessages(code);
-  // mark peer messages as seen
-  const msgs = (await dbAll("messages")).filter(m => m.peer === code && m.dir === "peer");
-  const last = msgs.sort((a, b) => b.ts - a.ts)[0];
-  if (last) sendEncrypted(code, { kind: "seen", refId: last.id }, false).catch(() => {});
+  // Opening the chat = actually viewing it, so blue ticks are correct here
+  // (unless read receipts are off).
+  sendSeenIfViewing(code);
 }
 async function renderMessages(code){
   const box = $("msgs"); box.innerHTML = "";
@@ -1468,6 +1539,8 @@ function goSettings(){
   $("pinStatus").textContent = localStorage.getItem("moku_pin") ? "On" : "Off";
   $("secureSwitch").classList.toggle("on",
     localStorage.getItem("moku_secure") === "1");
+  $("notifSwitch").classList.toggle("on", notifOn());
+  $("receiptsSwitch").classList.toggle("on", receiptsOn());
   showScreen("settingsScreen");
 }
 $("settingsBtn").onclick = goSettings;
@@ -1480,6 +1553,21 @@ $("saveNameBtn").onclick = () => {
   $("profileName").textContent = name;
   $("profileAvatar").textContent = name[0].toUpperCase();
   toast("Name saved ✓");
+};
+$("notifRow").onclick = () => {
+  const on = !notifOn();
+  localStorage.setItem("moku_notifications", on ? "1" : "0");
+  $("notifSwitch").classList.toggle("on", on);
+  if (Native && Native.setNotificationsEnabled)
+    Native.setNotificationsEnabled(on);
+  toast(on ? "Notifications on 🔔" : "Notifications off 🔕");
+};
+$("receiptsRow").onclick = () => {
+  const on = !receiptsOn();
+  localStorage.setItem("moku_receipts", on ? "1" : "0");
+  $("receiptsSwitch").classList.toggle("on", on);
+  toast(on ? "Blue ticks on ✓✓" : "Blue ticks off — neither side sees them");
+  if (on && currentChat) sendSeenIfViewing(currentChat);
 };
 $("secureRow").onclick = () => {
   const on = localStorage.getItem("moku_secure") !== "1";
@@ -1631,6 +1719,9 @@ async function startApp(){
   renderRequests(); renderChatList(); updateConnStatus();
   if (localStorage.getItem("moku_secure") === "1" && Native && Native.setSecure)
     Native.setSecure(true);
+  if (Native && Native.setNotifyTopic) Native.setNotifyTopic(myTopic);
+  if (Native && Native.setNotificationsEnabled)
+    Native.setNotificationsEnabled(notifOn());
   relays.forEach((r, i) => setTimeout(() => r.connect(), i * 700));
   setTimeout(() => checkForUpdate(false), 2500);
   setInterval(() => { flushOutbox(); resendPendingRequests(); }, 25000);
