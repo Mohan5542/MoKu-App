@@ -222,6 +222,63 @@ label{font-size:13px;color:var(--muted);display:block;margin:0 0 7px 2px}
 .connPill{display:inline-flex;align-items:center;gap:6px}
 .connPill i{width:8px;height:8px;border-radius:50%;background:#ffb02e;display:inline-block}
 .connPill.on i{background:var(--mint)}
+/* v1.3 WhatsApp-style chat */
+#msgs{background-image:radial-gradient(rgba(255,255,255,.045) 1.2px,transparent 1.3px);
+  background-size:22px 22px}
+.encNotice{align-self:center;max-width:88%;text-align:center;background:rgba(255,213,79,.13);
+  border:1px solid rgba(255,213,79,.28);color:#ffe9a8;font-size:12px;line-height:1.5;
+  padding:8px 14px;border-radius:12px;margin:4px 0 12px}
+.bub{border-radius:9px;padding:7px 9px 5px 10px;max-width:82%}
+.bub.me{border-bottom-right-radius:0}
+.bub.peer{border-bottom-left-radius:0}
+.bub .meta{float:right;margin:8px 0 0 10px}
+.bub.mediaBub .meta{float:none}
+.starMark{color:#ffd54f;font-size:11px;margin-right:3px}
+.editedMark{font-size:10.5px;opacity:.7;font-style:italic;margin-right:3px}
+.headBtns{margin-left:auto;display:flex;gap:4px}
+.headBtns button{width:40px;height:40px;border-radius:50%;border:none;background:transparent;
+  color:var(--text);font-size:19px;cursor:pointer}
+.headBtns button:active{background:var(--card)}
+#stickerTabs{display:flex;gap:8px;margin-bottom:10px}
+#stickerTabs button{flex:1;padding:10px 4px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card);color:var(--muted);font-weight:700;font-size:13.5px;cursor:pointer}
+#stickerTabs button.active{background:rgba(124,92,255,.25);color:var(--text);
+  border-color:var(--violet)}
+#myStickerGrid{display:none;grid-template-columns:repeat(4,1fr);gap:8px;
+  max-height:230px;overflow-y:auto}
+#myStickerGrid.show{display:grid}
+#myStickerGrid button{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:6px;cursor:pointer}
+#myStickerGrid img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+#importStickersBtn{width:100%;margin-top:10px}
+.flash{outline:2.5px solid var(--mint)!important;transition:outline .3s}
+#callOverlay{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;
+  background:linear-gradient(170deg,#141c48,#070b22);align-items:center;
+  padding:calc(28px + env(safe-area-inset-top)) 20px calc(26px + env(safe-area-inset-bottom))}
+#callOverlay.show{display:flex}
+#remoteVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+#remoteVideo.show{display:block}
+#localVideo{position:absolute;right:16px;top:calc(70px + env(safe-area-inset-top));width:104px;
+  height:148px;object-fit:cover;border-radius:16px;border:2px solid rgba(255,255,255,.35);
+  display:none;z-index:2}
+#localVideo.show{display:block}
+.callInfo{position:relative;z-index:2;text-align:center;margin-top:26px}
+.callInfo .avatar{width:104px;height:104px;font-size:44px;margin:0 auto 16px}
+.callInfo h2{margin:0;font-size:26px}
+.callInfo p{color:var(--muted);margin:7px 0 0}
+.callBtns{position:relative;z-index:2;margin-top:auto;display:flex;gap:20px;align-items:center}
+.callBtns button{width:62px;height:62px;border-radius:50%;border:none;font-size:25px;cursor:pointer;
+  background:rgba(255,255,255,.16);color:#fff}
+.callBtns button.end{background:#ff3b4e;width:70px;height:70px;font-size:29px}
+.callBtns button.accept{background:#17c98d;width:70px;height:70px;font-size:29px}
+.callBtns button.off{background:#fff;color:#111}
+#blockedBar{display:none;text-align:center;padding:13px;color:var(--muted);font-size:14px;
+  border-top:1px solid var(--line)}
+.locBox{display:block;text-decoration:none;color:inherit}
+.locBox .pin{font-size:34px}
+.wallDots{display:flex;gap:10px}
+.wallDots button{width:34px;height:34px;border-radius:50%;border:2.5px solid transparent;cursor:pointer}
+.wallDots button.active{border-color:#fff}
 .center{text-align:center}
 .mt{margin-top:14px}
 </style>
@@ -246,10 +303,6 @@ label{font-size:13px;color:var(--muted);display:block;margin:0 0 7px 2px}
       <div><h1>MoKu</h1><div class="sub connPill" id="connStatus"><i></i>Connecting…</div></div>
       <button class="iconbtn" id="settingsBtn" title="Settings">⚙️</button>
     </div>
-    <div id="updateBanner">
-      <div class="t"><b>New version available</b><br><span id="updateNotes" class="small"></span></div>
-      <button id="updateNowBtn">Update</button>
-    </div>
     <div class="searchBox"><span>🔎</span><input id="chatSearch" type="text" placeholder="Search chats"></div>
     <div class="scroll" style="padding-top:8px">
       <div id="requestsBox"></div>
@@ -267,7 +320,11 @@ label{font-size:13px;color:var(--muted);display:block;margin:0 0 7px 2px}
       <button class="iconbtn" id="backBtn" style="margin:0">←</button>
       <div class="avatarWrap"><div class="avatar" id="chatAvatar">?</div><div class="presenceDot" id="chatPresence"></div></div>
       <div style="min-width:0"><div class="nm" id="chatName">—</div><div class="st" id="chatStatus">offline</div></div>
-      <button class="iconbtn" id="chatMenuBtn">⋮</button>
+      <div class="headBtns">
+        <button id="videoCallBtn" title="Video call">🎥</button>
+        <button id="voiceCallBtn" title="Voice call">📞</button>
+        <button id="chatMenuBtn" title="More">⋮</button>
+      </div>
     </div>
     <div id="msgs"></div>
     <div id="composer">
@@ -278,17 +335,28 @@ label{font-size:13px;color:var(--muted);display:block;margin:0 0 7px 2px}
         <div class="att" data-att="audio"><span class="ai">🎵</span>Audio</div>
         <div class="att" data-att="stickerimg"><span class="ai">🌟</span>Stickers</div>
         <div class="att" data-att="file"><span class="ai">📁</span>Files</div>
+        <div class="att" data-att="location"><span class="ai">📍</span>Location</div>
         <div class="att" data-att="close"><span class="ai">✕</span>Close</div>
       </div>
       <div id="replyBar"><span>↩️</span><div class="rq" id="replyText"></div>
         <button id="replyCancel">✕</button></div>
-      <div id="stickerPanel"><div id="stickerGrid"></div></div>
+      <div id="stickerPanel">
+        <div id="stickerTabs">
+          <button id="tabEmoji" class="active">😀 Emoji</button>
+          <button id="tabMine">🌟 My stickers</button>
+        </div>
+        <div id="stickerGrid"></div>
+        <div id="myStickerGrid"></div>
+        <button class="btn mint" id="importStickersBtn">📥 Import WhatsApp stickers</button>
+        <p class="small center" style="margin-top:7px">WhatsApp folder select cheyyi — anni stickers MoKu loki vachesthayi</p>
+      </div>
       <div id="recBar">
         <div class="recdot"></div><b id="recTime">0:00</b>
         <span class="small" style="flex:1">Recording voice…</span>
         <button class="btn ghost" id="recCancel" style="flex:none;padding:9px 16px">Cancel</button>
         <button class="btn mint" id="recSend" style="flex:none;padding:9px 18px">Send ➤</button>
       </div>
+      <div id="blockedBar">🚫 You blocked this person. <a href="#" id="unblockLink" style="color:var(--violet2)">Unblock</a></div>
       <div class="bar" id="composerBar">
         <button class="cbtn" id="stickerBtn">😀</button>
         <textarea id="msgInput" rows="1" placeholder="Message"></textarea>
@@ -332,10 +400,20 @@ label{font-size:13px;color:var(--muted);display:block;margin:0 0 7px 2px}
         <div class="mt"><button class="btn ghost" id="saveNameBtn">Save name</button></div>
       </div>
       <div class="card" style="padding:6px 18px">
-        <div class="setrow" id="checkUpdateRow">
+        <div class="setrow" style="cursor:default">
           <div class="si">⬆️</div>
-          <div class="st2"><b>Check for updates</b><span id="updateStatus">New versions install inside the app — no reinstall</span></div>
-          <span>›</span>
+          <div class="st2"><b>Automatic updates</b><span id="updateStatus">On — MoKu checks every 15 seconds and updates itself. No button needed.</span></div>
+          <span style="color:var(--mint);font-weight:800">ON</span>
+        </div>
+        <div class="setrow" style="cursor:default">
+          <div class="si">🎨</div>
+          <div class="st2"><b>Chat wallpaper</b><span>Choose your chat background</span></div>
+          <div class="wallDots" id="wallDots">
+            <button data-wall="" style="background:#101736" title="Default"></button>
+            <button data-wall="linear-gradient(170deg,#0b2e25,#071a15)" style="background:#0e4d3a" title="Green"></button>
+            <button data-wall="linear-gradient(170deg,#2e0b25,#1a0715)" style="background:#5c1450" title="Pink"></button>
+            <button data-wall="linear-gradient(170deg,#2e230b,#1a1507)" style="background:#6b5510" title="Gold"></button>
+          </div>
         </div>
         <div class="setrow" id="pinRow">
           <div class="si">🔑</div>
@@ -372,13 +450,28 @@ label{font-size:13px;color:var(--muted);display:block;margin:0 0 7px 2px}
   </div>
 </div>
 
+<div id="callOverlay">
+  <video id="remoteVideo" autoplay playsinline></video>
+  <video id="localVideo" autoplay playsinline muted></video>
+  <div class="callInfo">
+    <div class="avatar" id="callAvatar">?</div>
+    <h2 id="callName">—</h2>
+    <p id="callStatus">Calling…</p>
+  </div>
+  <div class="callBtns">
+    <button id="callMuteBtn" title="Mute">🎤</button>
+    <button id="callAcceptBtn" class="accept" style="display:none">📞</button>
+    <button id="callEndBtn" class="end">📞</button>
+    <button id="callCamBtn" title="Camera">🎥</button>
+  </div>
+</div>
 <div id="modal"><div id="modalBox"></div></div>
 <div id="viewer"><button class="x" id="viewerX">✕</button><div id="viewerBody"></div></div>
 <div id="toast"></div>
 <input type="file" id="filePicker" style="display:none">
 <script>
 "use strict";
-const BUNDLE_VERSION = "1.2.0";
+const BUNDLE_VERSION = "1.3.0";
 const UPDATE_BASE = "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/";
 const BROKERS = [
   "wss://broker.emqx.io:8084/mqtt",
@@ -530,13 +623,19 @@ async function topicFor(code){ return "moku1/" + (await sha256Hex("moku-topic:" 
 let db = null;
 function openDB(){
   return new Promise((res, rej) => {
-    const r = indexedDB.open("moku-db", 1);
+    const r = indexedDB.open("moku-db", 2);
     r.onupgradeneeded = () => {
       const d = r.result;
-      d.createObjectStore("messages", { keyPath: "id" });
-      d.createObjectStore("media", { keyPath: "id" });
-      d.createObjectStore("outbox", { keyPath: "id" });
-      d.createObjectStore("chunks", { keyPath: "id" });
+      if (!d.objectStoreNames.contains("messages"))
+        d.createObjectStore("messages", { keyPath: "id" });
+      if (!d.objectStoreNames.contains("media"))
+        d.createObjectStore("media", { keyPath: "id" });
+      if (!d.objectStoreNames.contains("outbox"))
+        d.createObjectStore("outbox", { keyPath: "id" });
+      if (!d.objectStoreNames.contains("chunks"))
+        d.createObjectStore("chunks", { keyPath: "id" });
+      if (!d.objectStoreNames.contains("stickers"))
+        d.createObjectStore("stickers", { keyPath: "id" });
     };
     r.onsuccess = () => { db = r.result; res(); };
     r.onerror = () => rej(r.error);
@@ -563,6 +662,7 @@ let pendingReqs = {};     // code -> {code, name, pubJwk, ts}
 let sentReqs = {};        // code -> ts
 const sharedKeys = {};    // code -> CryptoKey
 const presence = {};      // code -> bool
+const lastSeen = {};      // code -> ts
 let myTopic = null;
 const peerTopics = {};    // code -> topic base
 
@@ -789,6 +889,7 @@ async function onRelayMessage(topic, payloadStr){
     if (data.code && data.code !== me.code){
       const was = presence[data.code];
       presence[data.code] = !!data.online;
+      if (!data.online && data.ts) lastSeen[data.code] = data.ts;
       if (presence[data.code] && !was) flushOutbox(data.code);
       refreshPresenceUI(data.code);
     }
@@ -802,6 +903,7 @@ async function onRelayMessage(topic, payloadStr){
   if (data.t === "accept") return onChatAccept(data);
   if (data.t === "msg"){
     if (!peers[data.from]) return; // only paired people can message
+    if (peers[data.from].blocked) return; // blocked: silently ignore
     let obj;
     try { obj = await decryptFrom(data.from, data.iv, data.ct); }
     catch(e){ return; }
@@ -877,7 +979,23 @@ function notify(title, body){
 // ---------- messaging ----------
 let currentChat = null;
 let lastMessages = {}; // peerCode -> last message summary
-async function storeMessage(m){ await dbPut("messages", m); }
+async function storeMessage(m){
+  const hours = peers[m.peer] && peers[m.peer].disappearHours;
+  if (hours && !m.expireAt) m.expireAt = m.ts + hours * 3600000;
+  await dbPut("messages", m);
+}
+async function cleanupExpired(){
+  const now = Date.now();
+  const all = await dbAll("messages");
+  for (const m of all){
+    if (m.expireAt && m.expireAt < now){
+      await dbDel("messages", m.id); await dbDel("media", m.id);
+      const el = document.querySelector(`[data-bub="${m.id}"]`);
+      if (el) el.remove();
+    }
+  }
+}
+setInterval(cleanupExpired, 60000);
 async function markMessageStatus(msgId, status){
   if (!msgId) return;
   const m = await dbGet("messages", msgId);
@@ -905,6 +1023,9 @@ async function markUpTo(peerCode, refId, status){
     if (m.status === "seen") continue;
     if (status === "delivered" && m.status === "delivered") continue;
     m.status = status;
+    if (status === "delivered" && !m.deliveredAt) m.deliveredAt = Date.now();
+    if (status === "seen"){ m.seenAt = Date.now();
+      if (!m.deliveredAt) m.deliveredAt = m.seenAt; }
     await dbPut("messages", m);
     const el = document.querySelector(`[data-tick="${m.id}"]`);
     if (el) el.innerHTML = tickHtml(m);
@@ -980,6 +1101,32 @@ async function onIncomingMessage(peerCode, obj){
     if (receiptsOn()) markUpTo(peerCode, obj.refId, "seen");
     clearOutboxFor(obj.refId); return;
   }
+  if (obj.kind === "edit"){
+    const m = await dbGet("messages", obj.refId);
+    if (m && m.dir === "peer"){
+      m.text = obj.text; m.edited = true; await dbPut("messages", m);
+      if (currentChat === peerCode) rerenderBubble(m);
+      updateLastMessage(m); renderChatList();
+    }
+    return;
+  }
+  if (obj.kind === "delete"){
+    await dbDel("messages", obj.refId); await dbDel("media", obj.refId);
+    const el = document.querySelector(`[data-bub="${obj.refId}"]`);
+    if (el) el.remove();
+    await loadLastMessages(); renderChatList();
+    return;
+  }
+  if (obj.kind === "disappear"){
+    if (peers[peerCode]){
+      peers[peerCode].disappearHours = obj.hours || 0; savePeers();
+      toast(obj.hours
+        ? "Disappearing messages: " + obj.hours + " hours"
+        : "Disappearing messages off");
+    }
+    return;
+  }
+  if (obj.kind && obj.kind.startsWith("call-")) return onCallSignal(peerCode, obj);
   if (obj.kind === "reaction"){
     const m = await dbGet("messages", obj.refId);
     if (m){ m.reaction = obj.emoji || ""; await dbPut("messages", m);
@@ -1050,7 +1197,8 @@ function afterIncoming(peerCode, m, alreadyShown = false){
   } else {
     peers[peerCode].unread = (peers[peerCode].unread || 0) + 1;
     savePeers();
-    if (notifOn()) notify(peers[peerCode].name, previewText(m));
+    if (notifOn() && !peers[peerCode].muted)
+      notify(peers[peerCode].name, previewText(m));
   }
   updateLastMessage(m);
   renderChatList();
@@ -1065,6 +1213,7 @@ function previewText(m){
     case "audio": return "🎵 Audio";
     case "voice": return "🎤 Voice message";
     case "file": return "📁 " + (m.name || "File");
+    case "location": return "📍 Location";
     default: return "Message";
   }
 }
@@ -1145,7 +1294,10 @@ function updateChatHeadStatus(){
   $("chatPresence").classList.toggle("on", !!on);
   const st = $("chatStatus");
   st.textContent = on ? "online · encrypted 🔒"
-    : "offline · messages will reach them when they open MoKu";
+    : lastSeen[currentChat]
+      ? "last seen " + fmtDay(lastSeen[currentChat]).toLowerCase() +
+        " at " + fmtTime(lastSeen[currentChat])
+      : "offline · messages will reach them when they open MoKu";
   st.classList.toggle("on", !!on);
 }
 async function openChat(code){
@@ -1153,6 +1305,8 @@ async function openChat(code){
   const p = peers[code];
   p.unread = 0; savePeers(); renderChatList();
   $("chatName").textContent = p.name;
+  $("blockedBar").style.display = p.blocked ? "block" : "none";
+  $("composerBar").style.display = p.blocked ? "none" : "flex";
   $("chatAvatar").textContent = (p.name || "?")[0].toUpperCase();
   updateChatHeadStatus();
   showScreen("chatScreen");
@@ -1174,13 +1328,16 @@ async function renderMessages(code){
     }
     await appendBubble(m);
   }
+  box.insertAdjacentHTML("afterbegin",
+    `<div class="encNotice">🔒 Messages are end-to-end encrypted. Only you and
+     ${esc(peers[code].name)} can read them. No database, no one in between.</div>`);
   if (!msgs.length)
-    box.innerHTML = `<div class="empty"><span class="big">🔒</span>
-      This chat is end-to-end encrypted.<br>Only you and ${esc(peers[code].name)} can read it.</div>`;
+    box.insertAdjacentHTML("beforeend",
+      `<div class="empty"><span class="big">👋</span>Say hello to ${esc(peers[code].name)}</div>`);
   scrollMsgs(true);
 }
 async function bubbleHtml(m){
-  const meta = `<div class="meta">${fmtTime(m.ts)}<span data-tick="${m.id}">${tickHtml(m)}</span></div>`;
+  const meta = `<div class="meta">${m.starred ? '<span class="starMark">⭐</span>' : ""}${m.edited ? '<span class="editedMark">edited</span>' : ""}${fmtTime(m.ts)}<span data-tick="${m.id}">${tickHtml(m)}</span></div>`;
   const quote = m.replyText
     ? `<div class="replyQuote">↩️ ${esc(m.replyText)}</div>` : "";
   const badge = m.reaction
@@ -1189,6 +1346,13 @@ async function bubbleHtml(m){
     ? `<div class="prog" data-prog="${m.id}"><i style="width:${m.progress}%"></i></div>` : "";
   let inner = "";
   if (m.kind === "text") inner = quote + esc(m.text).replace(/\n/g, "<br>");
+  else if (m.kind === "location"){
+    const [lat, lng] = (m.text || "").split(",");
+    inner = quote + `<a class="locBox" target="_blank"
+      href="https://www.google.com/maps?q=${esc(lat)},${esc(lng)}">
+      <span class="pin">📍</span><br><b>Shared location</b><br>
+      <span class="small">Tap to open in Maps</span></a>`;
+  }
   else if (m.kind === "sticker")
     return `<div class="bub stickerBub ${m.dir}" data-bub="${m.id}">
       <div class="stickerBig">${esc(m.text)}</div>${meta}</div>`;
@@ -1324,6 +1488,70 @@ function pickSticker(s){
   $("stickerPanel").classList.remove("show");
   sendSticker(currentChat, s);
 }
+$("tabEmoji").onclick = () => {
+  $("tabEmoji").classList.add("active"); $("tabMine").classList.remove("active");
+  $("stickerGrid").style.display = "grid";
+  $("myStickerGrid").classList.remove("show");
+};
+$("tabMine").onclick = () => {
+  $("tabMine").classList.add("active"); $("tabEmoji").classList.remove("active");
+  $("stickerGrid").style.display = "none";
+  $("myStickerGrid").classList.add("show");
+  renderMyStickers();
+};
+async function renderMyStickers(){
+  const stickers = (await dbAll("stickers")).sort((a, b) => b.ts - a.ts);
+  $("myStickerGrid").innerHTML = stickers.length
+    ? stickers.map(st =>
+        `<button onclick="sendSavedSticker('${st.id}')" oncontextmenu="event.preventDefault();deleteSticker('${st.id}')">
+           <img src="${st.dataUrl}" loading="lazy"></button>`).join("")
+    : `<p class="small" style="grid-column:1/-1;text-align:center;padding:16px">
+         No stickers yet.<br>Tap "Import WhatsApp stickers" below 👇</p>`;
+}
+async function sendSavedSticker(id){
+  if (!currentChat) return;
+  const st = await dbGet("stickers", id);
+  if (!st) return;
+  $("stickerPanel").classList.remove("show");
+  const blob = await (await fetch(st.dataUrl)).blob();
+  sendMedia(currentChat, blob, "stickerimg", st.name || "sticker.webp");
+}
+async function deleteSticker(id){
+  await dbDel("stickers", id); renderMyStickers();
+  toast("Sticker removed");
+}
+let stickerImportCount = 0;
+window.__mokuStickerBatch = async function(json){
+  try {
+    const items = JSON.parse(json);
+    for (const it of items){
+      await dbPut("stickers", { id: uid(), name: it.name,
+        dataUrl: it.dataUrl, ts: Date.now() });
+      stickerImportCount++;
+    }
+    renderMyStickers();
+  } catch(e){}
+};
+window.__mokuStickerImportDone = function(total){
+  toast(total > 0
+    ? "🎉 " + total + " WhatsApp stickers imported to MoKu!"
+    : "No stickers found in that folder");
+  $("tabMine").click();
+};
+$("importStickersBtn").onclick = () => {
+  if (Native && Native.importStickers){
+    stickerImportCount = 0;
+    toast("WhatsApp Stickers folder select chesi Allow ivvu bro");
+    Native.importStickers();
+  } else {
+    // Fallback: pick sticker files manually (multi-select)
+    attachKind = "importstickers";
+    const picker = $("filePicker");
+    picker.multiple = true;
+    picker.accept = "image/webp,image/png,image/gif";
+    picker.value = ""; picker.click();
+  }
+};
 // ---------- file attach ----------
 let attachKind = "file";
 document.querySelectorAll("[data-att]").forEach(el => {
@@ -1332,6 +1560,7 @@ document.querySelectorAll("[data-att]").forEach(el => {
     $("attachMenu").classList.remove("show");
     if (kind === "close") return;
     attachKind = kind;
+    if (kind === "location"){ sendLocation(); return; }
     const picker = $("filePicker");
     picker.removeAttribute("capture");
     picker.multiple = kind !== "camera"; // select many at once
@@ -1347,7 +1576,20 @@ document.querySelectorAll("[data-att]").forEach(el => {
 });
 $("filePicker").addEventListener("change", async e => {
   const files = [...e.target.files];
-  if (!files.length || !currentChat) return;
+  if (!files.length) return;
+  if (attachKind === "importstickers"){
+    let n = 0;
+    for (const file of files){
+      const dataUrl = await blobToDataUrl(file);
+      await dbPut("stickers", { id: uid(), name: file.name,
+        dataUrl, ts: Date.now() });
+      n++;
+    }
+    toast("🎉 " + n + " stickers imported!");
+    renderMyStickers(); $("tabMine").click();
+    return;
+  }
+  if (!currentChat) return;
   if (files.length > 1) toast("Sending " + files.length + " items…");
   for (const file of files){
     let blob = file, kind = attachKind;
@@ -1365,6 +1607,21 @@ $("filePicker").addEventListener("change", async e => {
     await sendMedia(currentChat, blob, kind, file.name);
   }
 });
+function sendLocation(){
+  if (!currentChat) return;
+  if (!navigator.geolocation){ toast("Location not available"); return; }
+  toast("Getting your location… 📍");
+  navigator.geolocation.getCurrentPosition(async pos => {
+    const text = pos.coords.latitude.toFixed(6) + "," +
+      pos.coords.longitude.toFixed(6);
+    const m = { id: uid(), peer: currentChat, dir: "me", kind: "location",
+      text, ts: Date.now(), status: "queued" };
+    await storeMessage(m); appendBubble(m); scrollMsgs();
+    updateLastMessage(m);
+    queueOrSend(currentChat, { id: m.id, kind: "location", text, ts: m.ts });
+  }, () => toast("Location permission needed 📍"),
+  { enableHighAccuracy: true, timeout: 12000 });
+}
 function compressImage(file){
   return new Promise(resolve => {
     const img = new Image();
@@ -1429,6 +1686,26 @@ $("msgs").addEventListener("pointerdown", e => {
 });
 ["pointerup", "pointercancel", "pointermove"].forEach(ev =>
   $("msgs").addEventListener(ev, () => clearTimeout(pressTimer)));
+let swipeStart = null;
+$("msgs").addEventListener("touchstart", e => {
+  const bub = e.target.closest("[data-bub]");
+  if (bub) swipeStart = { x: e.touches[0].clientX,
+    y: e.touches[0].clientY, el: bub };
+}, { passive: true });
+$("msgs").addEventListener("touchmove", e => {
+  if (!swipeStart) return;
+  const dx = e.touches[0].clientX - swipeStart.x;
+  const dy = Math.abs(e.touches[0].clientY - swipeStart.y);
+  if (dx > 8 && dy < 40)
+    swipeStart.el.style.transform = `translateX(${Math.min(dx, 70)}px)`;
+}, { passive: true });
+$("msgs").addEventListener("touchend", e => {
+  if (!swipeStart) return;
+  const dx = e.changedTouches[0].clientX - swipeStart.x;
+  swipeStart.el.style.transform = "";
+  if (dx > 55) startReply(swipeStart.el.dataset.bub);
+  swipeStart = null;
+});
 $("msgs").addEventListener("dblclick", e => {
   const bub = e.target.closest("[data-bub]");
   if (bub) reactToMessage(bub.dataset.bub, "❤️");
@@ -1447,11 +1724,96 @@ async function openMsgMenu(id){
   if (!m) return;
   const reacts = ["❤️","😂","😮","😢","🙏","👍"].map(e =>
     `<button onclick="reactToMessage('${id}','${e}');closeModal()">${e}</button>`).join("");
+  const canEdit = m.dir === "me" && m.kind === "text" &&
+    Date.now() - m.ts < 15 * 60000;
+  const canSaveSticker = ["image","gif","stickerimg"].includes(m.kind);
   showModal(`<div class="reactRow">${reacts}</div>
     <button class="menuItem" onclick="startReply('${id}')">↩️&nbsp; Reply</button>
+    <button class="menuItem" onclick="forwardMsg('${id}')">↪️&nbsp; Forward</button>
+    <button class="menuItem" onclick="starMsg('${id}')">${m.starred ? "⭐&nbsp; Unstar" : "⭐&nbsp; Star"}</button>
+    ${canSaveSticker
+      ? `<button class="menuItem" onclick="saveAsSticker('${id}')">🌟&nbsp; Save as sticker</button>` : ""}
     ${m.kind === "text"
       ? `<button class="menuItem" onclick="copyMsg('${id}')">📋&nbsp; Copy text</button>` : ""}
-    <button class="menuItem" onclick="deleteMsg('${id}')">🗑️&nbsp; Delete for me</button>`);
+    ${canEdit
+      ? `<button class="menuItem" onclick="editMsg('${id}')">✏️&nbsp; Edit</button>` : ""}
+    ${m.dir === "me"
+      ? `<button class="menuItem" onclick="msgInfo('${id}')">ℹ️&nbsp; Message info</button>` : ""}
+    <button class="menuItem" onclick="deleteMsg('${id}')">🗑️&nbsp; Delete for me</button>
+    ${m.dir === "me"
+      ? `<button class="menuItem" style="color:var(--danger)" onclick="deleteForEveryone('${id}')">🗑️&nbsp; Delete for everyone</button>` : ""}`);
+}
+async function starMsg(id){
+  const m = await dbGet("messages", id); closeModal();
+  if (!m) return;
+  m.starred = !m.starred; await dbPut("messages", m); rerenderBubble(m);
+}
+async function saveAsSticker(id){
+  const media = await dbGet("media", id); closeModal();
+  if (!media){ toast("Sticker data not found"); return; }
+  await dbPut("stickers", { id: uid(), name: "sticker",
+    dataUrl: media.dataUrl, ts: Date.now() });
+  toast("Saved to My stickers 🌟");
+  renderMyStickers();
+}
+async function forwardMsg(id){
+  const m = await dbGet("messages", id);
+  if (!m) return;
+  const others = Object.keys(peers).filter(c => c !== m.peer);
+  if (!others.length){ closeModal(); toast("No other chat to forward to"); return; }
+  showModal(`<h3>↪️ Forward to…</h3>` + others.map(c =>
+    `<button class="menuItem" onclick="doForward('${id}','${c}')">💬&nbsp; ${esc(peers[c].name)}</button>`).join(""));
+}
+async function doForward(id, peerCode){
+  const m = await dbGet("messages", id); closeModal();
+  if (!m) return;
+  if (m.kind === "text" || m.kind === "sticker" || m.kind === "location"){
+    const nm = { id: uid(), peer: peerCode, dir: "me", kind: m.kind,
+      text: m.text, ts: Date.now(), status: "queued" };
+    await storeMessage(nm); updateLastMessage(nm);
+    queueOrSend(peerCode, { id: nm.id, kind: nm.kind, text: nm.text, ts: nm.ts });
+  } else {
+    const media = await dbGet("media", id);
+    if (!media){ toast("Media not found"); return; }
+    const blob = await (await fetch(media.dataUrl)).blob();
+    sendMedia(peerCode, blob, m.kind, m.name, m.dur);
+  }
+  toast("Forwarded ↪️"); renderChatList();
+}
+async function editMsg(id){
+  const m = await dbGet("messages", id);
+  if (!m) return;
+  showModal(`<h3>✏️ Edit message</h3>
+    <input type="text" id="editInput" value="${esc(m.text)}">
+    <div class="row mt"><button class="btn ghost" onclick="closeModal()">Cancel</button>
+    <button class="btn mint" onclick="doEdit('${id}')">Save</button></div>`);
+  setTimeout(() => $("editInput").focus(), 200);
+}
+async function doEdit(id){
+  const text = $("editInput").value.trim();
+  const m = await dbGet("messages", id); closeModal();
+  if (!m || !text || text === m.text) return;
+  m.text = text; m.edited = true;
+  await dbPut("messages", m); rerenderBubble(m);
+  updateLastMessage(m); renderChatList();
+  sendEncrypted(m.peer, { kind: "edit", refId: id, text }, false).catch(() => {});
+}
+async function deleteForEveryone(id){
+  const m = await dbGet("messages", id); closeModal();
+  if (!m) return;
+  sendEncrypted(m.peer, { kind: "delete", refId: id }, false).catch(() => {});
+  await deleteMsg(id);
+  toast("Deleted for everyone");
+}
+async function msgInfo(id){
+  const m = await dbGet("messages", id);
+  if (!m) return;
+  const fmt = ts => ts ? fmtDay(ts) + ", " + fmtTime(ts) : "—";
+  showModal(`<h3>ℹ️ Message info</h3>
+    <p>✓ Sent: <b style="color:var(--text)">${fmt(m.ts)}</b><br>
+    ✓✓ Delivered: <b style="color:var(--text)">${fmt(m.deliveredAt)}</b><br>
+    <span style="color:#53bdeb">✓✓</span> Seen: <b style="color:var(--text)">${fmt(m.seenAt)}</b></p>
+    <button class="btn" onclick="closeModal()">Close</button>`);
 }
 async function startReply(id){
   const m = await dbGet("messages", id);
@@ -1510,13 +1872,104 @@ $("backBtn").onclick = goHome;
 $("chatMenuBtn").onclick = () => {
   const p = peers[currentChat];
   showModal(`<h3>${esc(p.name)}</h3>
-    <p>MoKu code: <b style="color:var(--text)">${esc(p.code)}</b><br>
-    This chat is end-to-end encrypted. Messages exist only on your two phones.</p>
-    <div class="row">
-      <button class="btn ghost" onclick="closeModal()">Close</button>
-      <button class="btn danger" onclick="deleteChat('${p.code}')">Delete chat</button>
-    </div>`);
+    <p>Invite code: <b style="color:var(--text)">${esc(p.code)}</b> · 🔒 End-to-end encrypted</p>
+    <button class="menuItem" onclick="searchInChat()">🔎&nbsp; Search in chat</button>
+    <button class="menuItem" onclick="showStarred()">⭐&nbsp; Starred messages</button>
+    <button class="menuItem" onclick="toggleMute()">${p.muted ? "🔔&nbsp; Unmute notifications" : "🔕&nbsp; Mute notifications"}</button>
+    <button class="menuItem" onclick="disappearMenu()">⏳&nbsp; Disappearing messages ${p.disappearHours ? "(" + p.disappearHours + "h)" : ""}</button>
+    <button class="menuItem" onclick="exportChat()">📤&nbsp; Export chat</button>
+    <button class="menuItem" onclick="clearChat()">🧹&nbsp; Clear chat</button>
+    <button class="menuItem" onclick="toggleBlock()">${p.blocked ? "✅&nbsp; Unblock" : "🚫&nbsp; Block"}</button>
+    <button class="menuItem" style="color:var(--danger)" onclick="deleteChat('${p.code}')">🗑️&nbsp; Delete chat</button>`);
 };
+function syncMutedNative(){
+  if (Native && Native.setMutedCodes)
+    Native.setMutedCodes(JSON.stringify(
+      Object.keys(peers).filter(c => peers[c].muted)));
+}
+function toggleMute(){
+  const p = peers[currentChat];
+  p.muted = !p.muted; savePeers(); syncMutedNative(); closeModal();
+  toast(p.muted ? "Notifications muted 🔕" : "Notifications on 🔔");
+}
+function toggleBlock(){
+  const p = peers[currentChat];
+  p.blocked = !p.blocked; savePeers(); closeModal();
+  $("blockedBar").style.display = p.blocked ? "block" : "none";
+  $("composerBar").style.display = p.blocked ? "none" : "flex";
+  toast(p.blocked ? "Blocked 🚫" : "Unblocked ✅");
+}
+$("unblockLink").onclick = e => { e.preventDefault(); toggleBlock(); };
+async function clearChat(){
+  closeModal();
+  const msgs = (await dbAll("messages")).filter(m => m.peer === currentChat);
+  for (const m of msgs){ await dbDel("messages", m.id); await dbDel("media", m.id); }
+  delete lastMessages[currentChat];
+  await renderMessages(currentChat); renderChatList();
+  toast("Chat cleared 🧹");
+}
+async function exportChat(){
+  closeModal();
+  const msgs = (await dbAll("messages"))
+    .filter(m => m.peer === currentChat).sort((a, b) => a.ts - b.ts);
+  const lines = msgs.map(m =>
+    `[${fmtDay(m.ts)} ${fmtTime(m.ts)}] ${m.dir === "me" ? me.name : peers[currentChat].name}: ${previewText(m)}`);
+  const text = "MoKu chat with " + peers[currentChat].name + "\n\n" + lines.join("\n");
+  if (Native && Native.shareText) Native.shareText(text);
+  else {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+    a.download = "moku-chat.txt"; a.click();
+  }
+}
+function disappearMenu(){
+  showModal(`<h3>⏳ Disappearing messages</h3>
+    <p>New messages will auto-delete from both phones after the timer.</p>
+    <button class="menuItem" onclick="setDisappear(0)">Off</button>
+    <button class="menuItem" onclick="setDisappear(24)">24 hours</button>
+    <button class="menuItem" onclick="setDisappear(168)">7 days</button>
+    <button class="menuItem" onclick="setDisappear(2160)">90 days</button>`);
+}
+function setDisappear(hours){
+  peers[currentChat].disappearHours = hours; savePeers(); closeModal();
+  sendEncrypted(currentChat, { kind: "disappear", hours }, false).catch(() => {});
+  toast(hours ? "Disappearing: " + hours + " hours ⏳" : "Disappearing off");
+}
+async function showStarred(){
+  const msgs = (await dbAll("messages"))
+    .filter(m => m.peer === currentChat && m.starred)
+    .sort((a, b) => b.ts - a.ts);
+  showModal(`<h3>⭐ Starred messages</h3>` + (msgs.length
+    ? msgs.map(m => `<button class="menuItem" onclick="jumpToMsg('${m.id}')">⭐&nbsp; ${esc(previewText(m).slice(0, 60))}<span class="small" style="margin-left:auto">${fmtTime(m.ts)}</span></button>`).join("")
+    : `<p>No starred messages yet. Long-press a message and tap Star.</p>`) +
+    `<div class="mt"><button class="btn ghost" onclick="closeModal()">Close</button></div>`);
+}
+function searchInChat(){
+  showModal(`<h3>🔎 Search in chat</h3>
+    <input type="text" id="chatSearchInput" placeholder="Search messages">
+    <div id="chatSearchResults" class="mt"></div>`);
+  $("chatSearchInput").addEventListener("input", async e => {
+    const q = e.target.value.toLowerCase().trim();
+    const box = $("chatSearchResults");
+    if (!q){ box.innerHTML = ""; return; }
+    const msgs = (await dbAll("messages"))
+      .filter(m => m.peer === currentChat && m.kind === "text" &&
+        m.text.toLowerCase().includes(q))
+      .sort((a, b) => b.ts - a.ts).slice(0, 20);
+    box.innerHTML = msgs.length
+      ? msgs.map(m => `<button class="menuItem" onclick="jumpToMsg('${m.id}')">${esc(m.text.slice(0, 70))}<span class="small" style="margin-left:auto">${fmtTime(m.ts)}</span></button>`).join("")
+      : `<p class="small">No messages found</p>`;
+  });
+  setTimeout(() => $("chatSearchInput").focus(), 200);
+}
+function jumpToMsg(id){
+  closeModal();
+  const el = document.querySelector(`[data-bub="${id}"]`);
+  if (!el){ toast("Message not loaded"); return; }
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  el.classList.add("flash");
+  setTimeout(() => el.classList.remove("flash"), 1600);
+}
 async function deleteChat(code){
   closeModal();
   const msgs = (await dbAll("messages")).filter(m => m.peer === code);
@@ -1576,6 +2029,19 @@ $("secureRow").onclick = () => {
   if (Native && Native.setSecure) Native.setSecure(on);
   toast(on ? "Screenshots blocked 🛡️" : "Screenshots allowed");
 };
+document.querySelectorAll("#wallDots button").forEach(btn => {
+  btn.onclick = () => {
+    localStorage.setItem("moku_wallpaper", btn.dataset.wall);
+    applyWallpaper();
+    toast("Chat wallpaper changed 🎨");
+  };
+});
+function applyWallpaper(){
+  const wall = localStorage.getItem("moku_wallpaper") || "";
+  $("msgs").style.background = wall;
+  document.querySelectorAll("#wallDots button").forEach(b =>
+    b.classList.toggle("active", b.dataset.wall === wall));
+}
 $("aboutRow").onclick = () => showModal(`<h3>🔐 How MoKu stays private</h3>
   <p>• No account, no phone number, no database.<br>
   • Your code is made from a secret key that never leaves your phone.<br>
@@ -1636,61 +2102,222 @@ $("pinPad").addEventListener("click", async e => {
   else toast("Wrong PIN");
 });
 
-// ---------- in-app auto update (like Shaalix) ----------
-let pendingUpdate = null;
-async function checkForUpdate(manual){
+// ---------- automatic update: checks every 15 seconds, applies itself ----------
+let updateInProgress = false;
+async function autoUpdateCheck(){
+  if (updateInProgress || document.visibilityState !== "visible") return;
   try {
     const res = await fetch(UPDATE_BASE + "version.json?t=" + Date.now(),
       { cache: "no-store" });
-    if (!res.ok) throw new Error("http " + res.status);
+    if (!res.ok) return;
     const info = await res.json();
-    if (compareVersion(info.version, BUNDLE_VERSION) > 0){
-      pendingUpdate = info;
-      $("updateNotes").textContent =
-        "Version " + info.version + (info.notes ? " — " + info.notes : "");
-      $("updateBanner").classList.add("show");
-      $("updateStatus").textContent = "Version " + info.version + " available — tap Update on home screen";
-      if (manual) toast("New version " + info.version + " available ⬆️");
-      return true;
+    if (compareVersion(info.version, BUNDLE_VERSION) <= 0) return;
+    // Don't interrupt typing, recording or a call; retry in 15 seconds.
+    const busy = $("msgInput").value.trim() ||
+      $("recBar").classList.contains("show") ||
+      (window.__mokuCallActive && window.__mokuCallActive());
+    if (busy) return;
+    updateInProgress = true;
+    const url = info.bundleUrl || (UPDATE_BASE + "bundle.html");
+    const bres = await fetch(url + "?t=" + Date.now(), { cache: "no-store" });
+    if (!bres.ok) throw new Error("download failed");
+    const html = await bres.text();
+    if (info.sha256 && await sha256Hex(html) !== info.sha256)
+      throw new Error("verification failed");
+    if (Native && Native.saveBundle){
+      if (!Native.saveBundle(html, info.version))
+        throw new Error("save failed");
+      if (currentChat)
+        sessionStorage.setItem("moku_restore_chat", currentChat);
+      toast("✨ MoKu updated to " + info.version);
+      setTimeout(() => Native.reloadApp(), 700);
     }
-    if (manual){
-      $("updateStatus").textContent = "You are on the latest version (" + BUNDLE_VERSION + ")";
-      toast("MoKu is up to date ✓");
-    }
-    return false;
   } catch(e){
-    if (manual) toast("Could not check for updates — check internet");
-    return false;
+    updateInProgress = false; // silent retry on next 15s cycle
   }
 }
-$("checkUpdateRow").onclick = () => checkForUpdate(true);
-$("updateNowBtn").onclick = async () => {
-  if (!pendingUpdate) return;
-  const btn = $("updateNowBtn");
-  btn.disabled = true; btn.textContent = "Updating…";
-  try {
-    const url = pendingUpdate.bundleUrl || (UPDATE_BASE + "bundle.html");
-    const res = await fetch(url + "?t=" + Date.now(), { cache: "no-store" });
-    if (!res.ok) throw new Error("download failed");
-    const html = await res.text();
-    if (pendingUpdate.sha256){
-      const hash = await sha256Hex(html);
-      if (hash !== pendingUpdate.sha256)
-        throw new Error("update verification failed");
+setInterval(autoUpdateCheck, 15000);
+
+
+// ---------- voice & video calls (WebRTC, signaling over encrypted relay) ----------
+let call = null; // {peer, pc, stream, video, incoming, offer, iceQueue, startedAt, timer}
+window.__mokuCallActive = () => !!call;
+function callSignal(peer, obj){
+  sendEncrypted(peer, { ...obj, ts: Date.now() }, false).catch(() => {});
+}
+function newPeerConnection(peer){
+  const pc = new RTCPeerConnection({ iceServers: [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" }
+  ]});
+  pc.onicecandidate = e => {
+    if (e.candidate)
+      callSignal(peer, { kind: "call-ice", candidate: e.candidate.toJSON() });
+  };
+  pc.ontrack = e => {
+    const rv = $("remoteVideo");
+    rv.srcObject = e.streams[0];
+    if (call && call.video) rv.classList.add("show");
+    setCallStatus("Connected");
+    startCallTimer();
+  };
+  pc.onconnectionstatechange = () => {
+    if (["failed", "disconnected", "closed"].includes(pc.connectionState)
+        && call && call.startedAt){
+      toast("Call disconnected");
+      endCall(false);
     }
-    if (Native && Native.saveBundle){
-      const ok = Native.saveBundle(html, pendingUpdate.version);
-      if (!ok) throw new Error("could not save update");
-      toast("Updated to " + pendingUpdate.version + " 🎉");
-      setTimeout(() => Native.reloadApp(), 600);
-    } else {
-      toast("Update ready — reopen MoKu to apply");
-      btn.textContent = "Update";
-    }
-  } catch(e){
-    btn.disabled = false; btn.textContent = "Retry update";
-    toast("Update failed: " + e.message);
+  };
+  return pc;
+}
+function setCallStatus(t){ $("callStatus").textContent = t; }
+function startCallTimer(){
+  if (!call || call.timer) return;
+  call.startedAt = Date.now();
+  call.timer = setInterval(() => {
+    const sec = Math.floor((Date.now() - call.startedAt) / 1000);
+    setCallStatus(Math.floor(sec / 60) + ":" +
+      String(sec % 60).padStart(2, "0"));
+  }, 500);
+}
+function showCallUI(peer, video, incoming){
+  $("callName").textContent = peers[peer].name;
+  $("callAvatar").textContent = (peers[peer].name || "?")[0].toUpperCase();
+  $("callAcceptBtn").style.display = incoming ? "block" : "none";
+  $("callCamBtn").style.display = video ? "block" : "none";
+  $("callOverlay").classList.add("show");
+}
+async function startCall(video){
+  if (!currentChat || call) return;
+  if (!presence[currentChat]){
+    toast(peers[currentChat].name + " is offline — call needs both online");
+    return;
   }
+  const peer = currentChat;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia(
+      { audio: true, video: video ? { facingMode: "user" } : false });
+    call = { peer, stream, video, incoming: false, iceQueue: [] };
+    call.pc = newPeerConnection(peer);
+    stream.getTracks().forEach(t => call.pc.addTrack(t, stream));
+    if (video){
+      $("localVideo").srcObject = stream;
+      $("localVideo").classList.add("show");
+    }
+    showCallUI(peer, video, false);
+    setCallStatus(video ? "Video calling…" : "Calling…");
+    const offer = await call.pc.createOffer();
+    await call.pc.setLocalDescription(offer);
+    callSignal(peer, { kind: "call-offer", sdp: offer.sdp, video });
+    call.ringTimeout = setTimeout(() => {
+      if (call && !call.startedAt){ toast("No answer"); endCall(true); }
+    }, 45000);
+  } catch(e){
+    toast("Camera/microphone permission needed for calls");
+    endCall(false);
+  }
+}
+async function acceptCall(){
+  if (!call || !call.incoming) return;
+  const { peer, video, offer } = call;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia(
+      { audio: true, video: video ? { facingMode: "user" } : false });
+    call.stream = stream;
+    call.pc = newPeerConnection(peer);
+    stream.getTracks().forEach(t => call.pc.addTrack(t, stream));
+    if (video){
+      $("localVideo").srcObject = stream;
+      $("localVideo").classList.add("show");
+    }
+    await call.pc.setRemoteDescription({ type: "offer", sdp: offer });
+    for (const c of call.iceQueue)
+      await call.pc.addIceCandidate(c).catch(() => {});
+    call.iceQueue = [];
+    const answer = await call.pc.createAnswer();
+    await call.pc.setLocalDescription(answer);
+    callSignal(peer, { kind: "call-answer", sdp: answer.sdp });
+    $("callAcceptBtn").style.display = "none";
+    setCallStatus("Connecting…");
+    if (navigator.vibrate) navigator.vibrate(0);
+  } catch(e){
+    toast("Camera/microphone permission needed for calls");
+    endCall(true);
+  }
+}
+function endCall(notifyPeer){
+  if (!call) return;
+  if (notifyPeer) callSignal(call.peer, { kind: "call-end" });
+  clearTimeout(call.ringTimeout);
+  clearInterval(call.timer);
+  if (call.stream) call.stream.getTracks().forEach(t => t.stop());
+  if (call.pc) call.pc.close();
+  call = null;
+  $("callOverlay").classList.remove("show");
+  $("remoteVideo").classList.remove("show");
+  $("remoteVideo").srcObject = null;
+  $("localVideo").classList.remove("show");
+  $("localVideo").srcObject = null;
+  if (navigator.vibrate) navigator.vibrate(0);
+}
+async function onCallSignal(peer, obj){
+  if (obj.ts && Date.now() - obj.ts > 60000) return; // stale queued signal
+  if (obj.kind === "call-offer"){
+    if (call){ callSignal(peer, { kind: "call-busy" }); return; }
+    call = { peer, video: !!obj.video, incoming: true,
+      offer: obj.sdp, iceQueue: [] };
+    showCallUI(peer, call.video, true);
+    setCallStatus(call.video ? "Incoming video call…" : "Incoming voice call…");
+    if (notifOn() && !peers[peer].muted)
+      notify(peers[peer].name, call.video ? "📹 Video call" : "📞 Voice call");
+    if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]);
+    call.ringTimeout = setTimeout(() => {
+      if (call && call.incoming && !call.pc) endCall(false);
+    }, 45000);
+    return;
+  }
+  if (!call || call.peer !== peer) return;
+  if (obj.kind === "call-answer" && call.pc){
+    await call.pc.setRemoteDescription({ type: "answer", sdp: obj.sdp })
+      .catch(() => {});
+    for (const c of call.iceQueue)
+      await call.pc.addIceCandidate(c).catch(() => {});
+    call.iceQueue = [];
+    setCallStatus("Connecting…");
+  } else if (obj.kind === "call-ice"){
+    if (call.pc && call.pc.remoteDescription)
+      await call.pc.addIceCandidate(obj.candidate).catch(() => {});
+    else call.iceQueue.push(obj.candidate);
+  } else if (obj.kind === "call-end"){
+    toast("Call ended"); endCall(false);
+  } else if (obj.kind === "call-busy"){
+    toast(peers[peer].name + " is busy"); endCall(false);
+  } else if (obj.kind === "call-reject"){
+    toast("Call declined"); endCall(false);
+  }
+}
+$("voiceCallBtn").onclick = () => startCall(false);
+$("videoCallBtn").onclick = () => startCall(true);
+$("callAcceptBtn").onclick = acceptCall;
+$("callEndBtn").onclick = () => {
+  if (call && call.incoming && !call.pc)
+    callSignal(call.peer, { kind: "call-reject" });
+  endCall(!!(call && call.pc));
+};
+$("callMuteBtn").onclick = () => {
+  if (!call || !call.stream) return;
+  const track = call.stream.getAudioTracks()[0];
+  if (!track) return;
+  track.enabled = !track.enabled;
+  $("callMuteBtn").classList.toggle("off", !track.enabled);
+  $("callMuteBtn").textContent = track.enabled ? "🎤" : "🔇";
+};
+$("callCamBtn").onclick = () => {
+  if (!call || !call.stream) return;
+  const track = call.stream.getVideoTracks()[0];
+  if (!track) return;
+  track.enabled = !track.enabled;
+  $("callCamBtn").classList.toggle("off", !track.enabled);
 };
 
 // ---------- first-run setup ----------
@@ -1717,13 +2344,19 @@ async function startApp(){
   for (const code in peers) peerTopics[code] = await topicFor(code);
   await loadLastMessages();
   renderRequests(); renderChatList(); updateConnStatus();
+  applyWallpaper(); syncMutedNative(); cleanupExpired();
   if (localStorage.getItem("moku_secure") === "1" && Native && Native.setSecure)
     Native.setSecure(true);
   if (Native && Native.setNotifyTopic) Native.setNotifyTopic(myTopic);
   if (Native && Native.setNotificationsEnabled)
     Native.setNotificationsEnabled(notifOn());
   relays.forEach((r, i) => setTimeout(() => r.connect(), i * 700));
-  setTimeout(() => checkForUpdate(false), 2500);
+  setTimeout(autoUpdateCheck, 1500);
+  const restore = sessionStorage.getItem("moku_restore_chat");
+  if (restore && peers[restore]){
+    sessionStorage.removeItem("moku_restore_chat");
+    setTimeout(() => openChat(restore), 400);
+  }
   setInterval(() => { flushOutbox(); resendPendingRequests(); }, 25000);
   if (localStorage.getItem("moku_pin")){
     pinMode = "unlock"; pinEntry = ""; renderPinDots();

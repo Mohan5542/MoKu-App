@@ -35,8 +35,21 @@ Private chat app for two phones. No account, no phone number, **no database**,
   is closed (it cannot read messages — they stay end-to-end encrypted).
   If the phone itself is offline or off, the notification arrives when
   connectivity returns, same as WhatsApp.
-- Extras: typing indicator, online status, app-lock PIN, screenshot
-  blocking, reactions, reply, delete chat.
+- WhatsApp-style chat: encryption notice, last seen, swipe-to-reply,
+  reactions, forward, star, edit (15 min), delete for everyone, message
+  info, search in chat, mute, block, clear chat, export chat, disappearing
+  messages (24h/7d/90d), location sharing, chat wallpaper, and
+  **voice/video calls** (WebRTC; both phones online, some strict networks
+  may block direct calls since there is no paid TURN server).
+- **WhatsApp stickers import:** sticker panel → "Import WhatsApp stickers"
+  → pick the WhatsApp Stickers folder once → all stickers appear under
+  "My stickers" and send exactly like WhatsApp. Long-press any sticker/
+  image/GIF in chat to save it as a sticker. (WhatsApp's private in-app
+  packs cannot be read by other apps on Android; the Media folder holds
+  all received/saved stickers.)
+- **Automatic updates:** the app checks for a new version every 15 seconds
+  while open and updates itself — no update button. It never interrupts
+  typing, recording or a call.
 
 ## In-app auto update
 
@@ -60,7 +73,7 @@ whole app is one HTML bundle (`app/src/main/assets/bundle.html`).
 Requires JDK 17 + Android SDK (build-tools 35, platform android-35):
 
 ```bash
-./build-apk.sh   # produces MoKu-v1.2.apk
+./build-apk.sh   # produces MoKu-v1.3.apk
 ```
 
 The signing keystore is generated locally at `tools/certs/moku.keystore`

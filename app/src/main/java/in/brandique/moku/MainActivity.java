@@ -22,6 +22,14 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+import android.database.Cursor;
+import android.provider.DocumentsContract;
+import android.util.Base64;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
 
 
 import java.io.ByteArrayInputStream;
@@ -56,6 +64,7 @@ public class MainActivity extends Activity {
     private static final String PREF_SECURE = "secure_screen";
     private static final int REQ_PERMISSIONS = 41;
     private static final int REQ_FILE = 42;
+    private static final int REQ_STICKERS = 43;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -186,6 +195,17 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_STICKERS && resultCode == RESULT_OK
+                && data != null && data.getData() != null) {
+            Uri treeUri = data.getData();
+            try {
+                getContentResolver().takePersistableUriPermission(treeUri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (Exception ignored) { }
+            new Thread(() -> importStickersFromTree(treeUri),
+                    "moku-sticker-import").start();
+            return;
+        }
         if (requestCode == REQ_FILE && fileCallback != null) {
             Uri[] result = null;
             if (resultCode == RESULT_OK && data != null && data.getData() != null) {
@@ -194,6 +214,95 @@ public class MainActivity extends Activity {
             fileCallback.onReceiveValue(result);
             fileCallback = null;
         }
+    }
+
+    /**
+     * Imports every sticker image from the folder the user picks (normally
+     * Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Stickers) and
+     * hands them to the web layer in batches. WhatsApp's private in-app
+     * sticker packs are not readable by other apps on Android; the Media
+     * folder holds all received/saved stickers as .webp files.
+     */
+    private void importStickersFromTree(Uri treeUri) {
+        int[] total = {0};
+        JSONArray batch = new JSONArray();
+        try {
+            String rootId = DocumentsContract.getTreeDocumentId(treeUri);
+            walkStickerFolder(treeUri, rootId, 0, batch, total);
+        } catch (Exception ignored) { }
+        if (batch.length() > 0) sendStickerBatch(batch);
+        final int count = total[0];
+        runOnUiThread(() -> {
+            if (webView != null) webView.evaluateJavascript(
+                    "window.__mokuStickerImportDone && "
+                            + "window.__mokuStickerImportDone(" + count + ")",
+                    null);
+        });
+    }
+
+    private void walkStickerFolder(Uri treeUri, String docId, int depth,
+                                   JSONArray batch, int[] total) {
+        if (depth > 4 || total[0] >= 600) return;
+        Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(
+                treeUri, docId);
+        String[] cols = {
+                DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                DocumentsContract.Document.COLUMN_MIME_TYPE };
+        try (Cursor cursor = getContentResolver().query(
+                children, cols, null, null, null)) {
+            if (cursor == null) return;
+            while (cursor.moveToNext() && total[0] < 600) {
+                String childId = cursor.getString(0);
+                String name = cursor.getString(1);
+                String mime = cursor.getString(2);
+                if (mime == null) continue;
+                if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) {
+                    walkStickerFolder(treeUri, childId, depth + 1, batch, total);
+                } else if (mime.startsWith("image/")) {
+                    Uri fileUri = DocumentsContract.buildDocumentUriUsingTree(
+                            treeUri, childId);
+                    byte[] bytes = readCapped(fileUri, 800 * 1024);
+                    if (bytes == null || bytes.length == 0) continue;
+                    JSONObject item = new JSONObject();
+                    item.put("name", name == null ? "sticker.webp" : name);
+                    item.put("dataUrl", "data:" + mime + ";base64,"
+                            + Base64.encodeToString(bytes, Base64.NO_WRAP));
+                    batch.put(item);
+                    total[0]++;
+                    if (batch.length() >= 20) {
+                        sendStickerBatch(batch);
+                        // clear batch in place
+                        while (batch.length() > 0) batch.remove(0);
+                    }
+                }
+            }
+        } catch (Exception ignored) { }
+    }
+
+    private byte[] readCapped(Uri uri, int cap) {
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            if (in == null) return null;
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                out.write(buf, 0, n);
+                if (out.size() > cap) return null;
+            }
+            return out.toByteArray();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void sendStickerBatch(JSONArray batch) {
+        final String json = batch.toString();
+        runOnUiThread(() -> {
+            if (webView != null) webView.evaluateJavascript(
+                    "window.__mokuStickerBatch && window.__mokuStickerBatch("
+                            + JSONObject.quote(json) + ")", null);
+        });
     }
 
     private void requestRuntimePermissions() {
@@ -324,6 +433,33 @@ public class MainActivity extends Activity {
         public void setNotificationsEnabled(boolean on) {
             prefs.edit().putBoolean(
                     KeepAliveService.PREF_NOTIFICATIONS, on).apply();
+        }
+
+        @JavascriptInterface
+        public void importStickers() {
+            runOnUiThread(() -> {
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                        | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                try {
+                    Uri initial = DocumentsContract.buildDocumentUri(
+                            "com.android.externalstorage.documents",
+                            "primary:Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Stickers");
+                    intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, initial);
+                } catch (Exception ignored) { }
+                try {
+                    startActivityForResult(intent, REQ_STICKERS);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this,
+                            "Folder picker not available",
+                            Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void setMutedCodes(String json) {
+            prefs.edit().putString("muted_codes", json).apply();
         }
 
         @JavascriptInterface

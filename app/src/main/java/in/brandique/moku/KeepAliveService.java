@@ -203,6 +203,10 @@ public class KeepAliveService extends Service {
         SharedPreferences prefs = getSharedPreferences("moku", MODE_PRIVATE);
         if (!prefs.getBoolean(PREF_NOTIFICATIONS, true)) return;
         if (MainActivity.isForeground) return; // in-app UI handles it
+        String muted = prefs.getString("muted_codes", "[]");
+        Matcher fromM = Pattern.compile("\"from\":\"([^\"]+)\"")
+                .matcher(payload);
+        if (fromM.find() && muted.contains(fromM.group(1))) return;
         boolean isMessage = payload.contains("\"t\":\"msg\"");
         boolean isRequest = payload.contains("\"t\":\"req\"");
         if (!isMessage && !isRequest) return;
