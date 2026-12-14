@@ -217,29 +217,23 @@ public class KeepAliveService extends Service {
             notifiedMids.add(mid);
             if (notifiedMids.size() > 500) notifiedMids.clear();
         }
-        String title = isRequest ? "MoKu chat request" : "MoKu";
+        String fromCode = "";
+        Matcher fromM2 = Pattern.compile("\"from\":\"([^\"]+)\"")
+                .matcher(payload);
+        if (fromM2.find()) fromCode = fromM2.group(1);
+        String peerName = "";
+        try {
+            peerName = new org.json.JSONObject(
+                    prefs.getString("peer_names", "{}"))
+                    .optString(fromCode, "");
+        } catch (Exception ignored) { }
+        String title = isRequest ? "MoKu chat request"
+                : (peerName.isEmpty() ? "MoKu" : peerName);
         String body = isRequest
                 ? "Someone wants to chat with you privately"
-                : "New private message 🔒";
-        NotificationManager nm = (NotificationManager)
-                getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm == null) return;
-        PendingIntent pi = PendingIntent.getActivity(this, 0,
-                new Intent(this, MainActivity.class),
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        Notification.Builder builder = Build.VERSION.SDK_INT >= 26
-                ? new Notification.Builder(this, "moku_messages")
-                : new Notification.Builder(this);
-        Notification n = builder
-                .setSmallIcon(R.drawable.ic_launcher)
-                .setContentTitle(title)
-                .setContentText(body)
-                .setAutoCancel(true)
-                .setContentIntent(pi)
-                .setDefaults(Notification.DEFAULT_SOUND
-                        | Notification.DEFAULT_VIBRATE)
-                .build();
-        nm.notify((int) (System.currentTimeMillis() % 100000), n);
+                : "New private message \uD83D\uDD12";
+        NotifyHelper.postGrouped(this, title, body,
+                fromCode.isEmpty() ? "moku_general" : fromCode);
     }
 
     // ---- minimal MQTT codec ----

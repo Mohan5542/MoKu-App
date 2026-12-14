@@ -423,6 +423,21 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void notifyGrouped(String title, String body, String key) {
+            NotifyHelper.postGrouped(MainActivity.this, title, body, key);
+        }
+
+        @JavascriptInterface
+        public void clearNotifications(String key) {
+            NotifyHelper.clear(MainActivity.this, key);
+        }
+
+        @JavascriptInterface
+        public void setPeerNames(String json) {
+            prefs.edit().putString("peer_names", json).apply();
+        }
+
+        @JavascriptInterface
         public void setNotifyTopic(String topic) {
             prefs.edit().putString(
                     KeepAliveService.PREF_NOTIFY_TOPIC, topic).apply();

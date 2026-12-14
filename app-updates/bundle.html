@@ -279,6 +279,40 @@ label{font-size:13px;color:var(--muted);display:block;margin:0 0 7px 2px}
 .wallDots{display:flex;gap:10px}
 .wallDots button{width:34px;height:34px;border-radius:50%;border:2.5px solid transparent;cursor:pointer}
 .wallDots button.active{border-color:#fff}
+/* v1.4: stickers exactly like WhatsApp — no bubble, no background */
+.bub.stickerBub{background:transparent!important;box-shadow:none!important;
+  padding:2px 0 0;max-width:62%}
+.bub.stickerBub img.stickerImg{width:158px;height:158px;object-fit:contain;
+  display:block;filter:drop-shadow(0 3px 8px rgba(0,0,0,.45))}
+.bub.stickerBub .meta{float:none;text-align:right;margin:2px 2px 0;
+  text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.bub.stickerBub .prog{width:158px;margin-top:5px}
+#myStickerGrid button{background:transparent;border:none}
+#myStickerGrid button:active{background:rgba(124,92,255,.22)}
+/* v1.4 UI polish */
+body{background:radial-gradient(900px 600px at 85% -10%,#1d2a6b 0%,transparent 55%),
+  radial-gradient(700px 500px at -10% 105%,#123a2e 0%,transparent 50%),var(--bg)}
+.topbar{backdrop-filter:blur(14px);background:rgba(13,17,40,.82)}
+.chatrow{border-radius:18px;margin:2px 8px;padding:12px 12px;transition:background .15s}
+.chatrow:active{background:rgba(124,92,255,.16)}
+.avatar{box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.bub{box-shadow:0 2px 8px rgba(0,0,0,.28);animation:bubIn .16s ease-out}
+@keyframes bubIn{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.bub.me{background:linear-gradient(145deg,#6d4dff,#5738e8)}
+.bub.peer{background:linear-gradient(145deg,#1e2752,#182040)}
+.daysep{background:rgba(20,27,60,.92);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#composerBar{background:rgba(10,13,32,.88);backdrop-filter:blur(14px)}
+#msgInput{background:#1a2148;border:1px solid rgba(255,255,255,.07)}
+#sendBtn,#micBtn{background:linear-gradient(145deg,#17c98d,#0da873);
+  box-shadow:0 5px 16px rgba(23,201,141,.4)}
+#attachSheet .att .ai{box-shadow:0 5px 14px rgba(0,0,0,.35)}
+.setrow{transition:background .15s}.setrow:active{background:rgba(124,92,255,.14)}
+.btn{transition:transform .12s,filter .12s}.btn:active{transform:scale(.97)}
+.thumbWrap{position:relative}
+.thumbWrap img{filter:blur(2px) brightness(.75)}
+.thumbWrap .dlPct{position:absolute;inset:0;display:flex;align-items:center;
+  justify-content:center;font-weight:800;font-size:17px;color:#fff;
+  text-shadow:0 2px 8px rgba(0,0,0,.8)}
 .center{text-align:center}
 .mt{margin-top:14px}
 </style>
@@ -471,7 +505,7 @@ label{font-size:13px;color:var(--muted);display:block;margin:0 0 7px 2px}
 <input type="file" id="filePicker" style="display:none">
 <script>
 "use strict";
-const BUNDLE_VERSION = "1.3.0";
+const BUNDLE_VERSION = "1.4.0";
 const UPDATE_BASE = "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/";
 const BROKERS = [
   "wss://broker.emqx.io:8084/mqtt",
@@ -480,7 +514,7 @@ const BROKERS = [
   "wss://mqtt.eclipseprojects.io:443/mqtt"
 ];
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
-const CHUNK_CHARS = 15000;
+const CHUNK_CHARS = 90000; // ~67KB per chunk: stickers in 1-2 chunks
 
 /*CORE-START*/
 // ---------- pure helpers (unit-tested in tests/core.test.mjs) ----------
@@ -937,7 +971,7 @@ async function onChatRequest(data){
   pendingReqs[data.from] = { code: data.from, name: data.name || "Someone",
     pubJwk: data.pub, ts: Date.now() };
   saveReqs(); renderRequests();
-  notify("MoKu chat request", (data.name || "Someone") + " wants to chat with you");
+  notify("MoKu chat request", (data.name || "Someone") + " wants to chat with you", data.from);
 }
 async function acceptRequest(code){
   const req = pendingReqs[code]; if (!req) return;
@@ -971,9 +1005,18 @@ async function onChatAccept(data){
   if (isNew) toast((data.name || "Your friend") + " accepted — chat is open 🎉");
   flushOutbox();
 }
-function notify(title, body){
+function notify(title, body, groupKey){
   if (!notifOn()) return;
-  if (Native && Native.notify) Native.notify(title, body);
+  if (Native && Native.notifyGrouped && groupKey)
+    Native.notifyGrouped(title, body, groupKey);
+  else if (Native && Native.notify) Native.notify(title, body);
+}
+function syncPeerNames(){
+  if (Native && Native.setPeerNames){
+    const names = {};
+    for (const c of Object.keys(peers)) names[c] = peers[c].name;
+    Native.setPeerNames(JSON.stringify(names));
+  }
 }
 
 // ---------- messaging ----------
@@ -1031,13 +1074,50 @@ async function markUpTo(peerCode, refId, status){
     if (el) el.innerHTML = tickHtml(m);
   }
 }
-async function queueOrSend(peerCode, obj){
+async function queueOrSend(peerCode, obj, skipStatus){
   const enc = await encryptFor(peerCode, obj);
   const envelope = { t: "msg", mid: uid(), msgId: obj.id, from: me.code,
     iv: enc.iv, ct: enc.ct };
   const sent = await sendEnvelope(peerCode, envelope, true); // tracked
-  await markMessageStatus(obj.id, sent ? "sent" : "queued");
+  if (!skipStatus)
+    await markMessageStatus(obj.id, sent ? "sent" : "queued");
   return sent;
+}
+const mediaUrlCache = {}; // id -> object URL for instant local preview
+async function makeThumb(blob, kind){
+  try {
+    if (kind === "stickerimg" || kind === "voice" || kind === "audio" ||
+        kind === "file") return "";
+    const url = URL.createObjectURL(blob);
+    const draw = (src, w, h) => {
+      const scale = Math.min(1, 240 / Math.max(w, h));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(w * scale));
+      c.height = Math.max(1, Math.round(h * scale));
+      c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
+      return c.toDataURL("image/jpeg", 0.55);
+    };
+    if (kind === "video"){
+      const v = document.createElement("video");
+      v.muted = true; v.playsInline = true; v.src = url;
+      await new Promise((res, rej) => {
+        v.onloadeddata = res; v.onerror = rej;
+        setTimeout(rej, 2500);
+      });
+      v.currentTime = Math.min(0.5, (v.duration || 1) / 2);
+      await new Promise(res => { v.onseeked = res; setTimeout(res, 1200); });
+      const t = draw(v, v.videoWidth, v.videoHeight);
+      URL.revokeObjectURL(url);
+      return t;
+    }
+    const img = new Image();
+    await new Promise((res, rej) => {
+      img.onload = res; img.onerror = rej; img.src = url;
+    });
+    const t = draw(img, img.width, img.height);
+    URL.revokeObjectURL(url);
+    return t;
+  } catch(e){ return ""; }
 }
 let replyingTo = null;
 async function sendText(peerCode, text){
@@ -1062,25 +1142,35 @@ async function sendMedia(peerCode, blob, kind, name, dur){
     toast("File too big — max " + fmtSize(MAX_FILE_BYTES) + " in MoKu");
     return;
   }
-  const dataUrl = await blobToDataUrl(blob);
   const m = { id: uid(), peer: peerCode, dir: "me", kind, name: name || "",
     mime: blob.type, size: blob.size, dur: dur || 0, ts: Date.now(),
     status: "queued", progress: 0 };
-  await dbPut("media", { id: m.id, dataUrl });
-  await storeMessage(m); appendBubble(m); scrollMsgs();
-  updateLastMessage(m);
+  // Instant display first (0.1s), storage + sending after.
+  mediaUrlCache[m.id] = URL.createObjectURL(blob);
+  appendBubble(m); scrollMsgs(); updateLastMessage(m);
+  const [dataUrl, thumb] = await Promise.all(
+    [blobToDataUrl(blob), makeThumb(blob, kind)]);
+  await Promise.all([dbPut("media", { id: m.id, dataUrl }), storeMessage(m)]);
   const base64 = dataUrl.split(",")[1] || "";
   const parts = splitChunks(base64, CHUNK_CHARS);
-  for (let i = 0; i < parts.length; i++){
-    await queueOrSend(peerCode, {
+  let done = 0, anySent = false;
+  const sendOne = async i => {
+    const sent = await queueOrSend(peerCode, {
       id: m.id, kind: "filechunk", fileKind: kind, name: m.name,
       mime: m.mime, size: m.size, dur: m.dur, idx: i, total: parts.length,
-      data: parts[i], ts: m.ts
-    });
-    m.progress = Math.round(((i + 1) / parts.length) * 100);
+      data: parts[i], ts: m.ts, thumb: i === 0 ? thumb : ""
+    }, true);
+    if (sent) anySent = true;
+    done++;
+    m.progress = Math.round((done / parts.length) * 100);
     setBubbleProgress(m.id, m.progress);
-  }
-  m.progress = 100; delete m.progress;
+  };
+  // All chunks in parallel (max 6 at once) — no waiting one-by-one.
+  const queue = parts.map((_, i) => i);
+  await Promise.all(Array.from({ length: Math.min(6, queue.length) },
+    async () => { while (queue.length) await sendOne(queue.shift()); }));
+  await markMessageStatus(m.id, anySent ? "sent" : "queued");
+  delete m.progress;
   await storeMessage(m); setBubbleProgress(m.id, 100);
 }
 function blobToDataUrl(blob){
@@ -1146,6 +1236,7 @@ async function onIncomingMessage(peerCode, obj){
   await storeMessage(m);
   afterIncoming(peerCode, m);
 }
+const chunkAssembly = {}; // id -> {parts:Map, total}
 async function onFileChunk(peerCode, obj){
   const existing = await dbGet("messages", obj.id);
   if (existing && existing.status === "received" &&
@@ -1154,30 +1245,42 @@ async function onFileChunk(peerCode, obj){
       .catch(() => {});
     return;
   }
-  const key = obj.id + ":" + obj.idx;
-  if (await dbGet("chunks", key)) return;
-  await dbPut("chunks", { id: key, fileId: obj.id, idx: obj.idx, data: obj.data });
-  let m = await dbGet("messages", obj.id);
+  let asm = chunkAssembly[obj.id];
+  if (!asm) asm = chunkAssembly[obj.id] =
+    { parts: new Map(), total: obj.total };
+  if (asm.parts.has(obj.idx)) return;
+  asm.parts.set(obj.idx, obj.data);
+  dbPut("chunks", { id: obj.id + ":" + obj.idx, fileId: obj.id,
+    idx: obj.idx, data: obj.data }).catch(() => {}); // resume safety, not awaited
+  let m = existing;
   if (!m){
     m = { id: obj.id, peer: peerCode, dir: "peer", kind: obj.fileKind,
-      name: obj.name || "", mime: obj.mime, size: obj.size, dur: obj.dur || 0,
-      ts: obj.ts || Date.now(), status: "receiving", progress: 0 };
+      name: obj.name || "", mime: obj.mime, size: obj.size,
+      dur: obj.dur || 0, ts: obj.ts || Date.now(), status: "receiving",
+      progress: 0, thumb: obj.thumb || "" };
     await storeMessage(m);
     if (currentChat === peerCode){ appendBubble(m); scrollMsgs(); }
     updateLastMessage(m);
+  } else if (obj.thumb && !m.thumb){
+    m.thumb = obj.thumb;
+    if (currentChat === peerCode) rerenderBubble(m);
   }
-  const all = (await dbAll("chunks")).filter(c => c.fileId === obj.id);
-  m.progress = Math.round((all.length / obj.total) * 100);
-  if (all.length < obj.total){
-    await storeMessage(m); setBubbleProgress(m.id, m.progress);
-    return;
-  }
-  all.sort((a, b) => a.idx - b.idx);
-  const base64 = all.map(c => c.data).join("");
+  const pct = Math.round((asm.parts.size / asm.total) * 100);
+  m.progress = pct;
+  setBubbleProgress(m.id, pct);
+  const pctEl = document.querySelector(`[data-dlpct="${m.id}"]`);
+  if (pctEl) pctEl.textContent = pct + "%";
+  if (asm.parts.size < asm.total) return;
+  // Complete: assemble from memory instantly.
+  const base64 = Array.from({ length: asm.total },
+    (_, i) => asm.parts.get(i) || "").join("");
+  delete chunkAssembly[obj.id];
   await dbPut("media", { id: m.id,
-    dataUrl: "data:" + (m.mime || "application/octet-stream") + ";base64," + base64 });
-  for (const c of all) await dbDel("chunks", c.id);
-  m.status = "received"; delete m.progress;
+    dataUrl: "data:" + (m.mime || "application/octet-stream") +
+      ";base64," + base64 });
+  const stored = (await dbAll("chunks")).filter(c => c.fileId === obj.id);
+  for (const c of stored) dbDel("chunks", c.id).catch(() => {});
+  m.status = "received"; delete m.progress; delete m.thumb;
   await storeMessage(m);
   if (currentChat === peerCode) await rerenderBubble(m);
   afterIncoming(peerCode, m, true);
@@ -1198,7 +1301,7 @@ function afterIncoming(peerCode, m, alreadyShown = false){
     peers[peerCode].unread = (peers[peerCode].unread || 0) + 1;
     savePeers();
     if (notifOn() && !peers[peerCode].muted)
-      notify(peers[peerCode].name, previewText(m));
+      notify(peers[peerCode].name, previewText(m), peerCode);
   }
   updateLastMessage(m);
   renderChatList();
@@ -1214,6 +1317,7 @@ function previewText(m){
     case "voice": return "🎤 Voice message";
     case "file": return "📁 " + (m.name || "File");
     case "location": return "📍 Location";
+    case "stickerimg": return "🌟 Sticker";
     default: return "Message";
   }
 }
@@ -1305,6 +1409,7 @@ async function openChat(code){
   const p = peers[code];
   p.unread = 0; savePeers(); renderChatList();
   $("chatName").textContent = p.name;
+  if (Native && Native.clearNotifications) Native.clearNotifications(code);
   $("blockedBar").style.display = p.blocked ? "block" : "none";
   $("composerBar").style.display = p.blocked ? "none" : "flex";
   $("chatAvatar").textContent = (p.name || "?")[0].toUpperCase();
@@ -1320,14 +1425,14 @@ async function renderMessages(code){
   const msgs = (await dbAll("messages"))
     .filter(m => m.peer === code).sort((a, b) => a.ts - b.ts);
   let lastDay = "";
-  for (const m of msgs){
+  const htmlParts = await Promise.all(msgs.map(async m => {
     const day = fmtDay(m.ts);
-    if (day !== lastDay){
-      lastDay = day;
-      box.insertAdjacentHTML("beforeend", `<div class="daysep">${day}</div>`);
-    }
-    await appendBubble(m);
-  }
+    const sep = day !== lastDay
+      ? `<div class="daysep">${day}</div>` : "";
+    lastDay = day;
+    return sep + await bubbleHtml(m);
+  }));
+  box.innerHTML = htmlParts.join("");
   box.insertAdjacentHTML("afterbegin",
     `<div class="encNotice">🔒 Messages are end-to-end encrypted. Only you and
      ${esc(peers[code].name)} can read them. No database, no one in between.</div>`);
@@ -1357,12 +1462,18 @@ async function bubbleHtml(m){
     return `<div class="bub stickerBub ${m.dir}" data-bub="${m.id}">
       <div class="stickerBig">${esc(m.text)}</div>${meta}</div>`;
   else {
-    const media = await dbGet("media", m.id);
-    const url = media ? media.dataUrl : "";
+    const media = mediaUrlCache[m.id] ? null : await dbGet("media", m.id);
+    const url = mediaUrlCache[m.id] || (media ? media.dataUrl : "");
     if (!url && m.status === "receiving")
-      inner = `<div class="filebox"><span class="fi">⬇️</span><div>
+      inner = m.thumb
+        ? `<div class="thumbWrap"><img src="${m.thumb}">
+             <div class="dlPct" data-dlpct="${m.id}">${m.progress || 0}%</div></div>`
+        : `<div class="filebox"><span class="fi">⬇️</span><div>
         Receiving ${esc(m.kind)}…<br><span class="small">${fmtSize(m.size || 0)}</span></div></div>`;
-    else if (m.kind === "image" || m.kind === "gif" || m.kind === "stickerimg")
+    else if (m.kind === "stickerimg")
+      return `<div class="bub stickerBub ${m.dir}" data-bub="${m.id}">
+        <img class="stickerImg" src="${url}">${prog}${meta}${badge}</div>`;
+    else if (m.kind === "image" || m.kind === "gif")
       inner = `<img src="${url}" onclick="viewMedia('${m.id}')">`;
     else if (m.kind === "video")
       inner = `<video src="${url}" controls playsinline preload="metadata"></video>`;
@@ -1384,7 +1495,7 @@ async function bubbleHtml(m){
         <b>${esc(m.name || "File")}</b><br><span class="small">${fmtSize(m.size || 0)}</span><br>
         <a href="${url}" download="${esc(m.name || "file")}" style="color:#9d7bff">Save file</a></div></div>`;
   }
-  const mediaCls = ["image","video","gif","stickerimg"].includes(m.kind)
+  const mediaCls = ["image","video","gif"].includes(m.kind)
     ? " mediaBub" : "";
   return `<div class="bub ${m.dir}${mediaCls}" data-bub="${m.id}">${inner}${prog}${meta}${badge}</div>`;
 }
@@ -1628,14 +1739,14 @@ function compressImage(file){
     const url = URL.createObjectURL(file);
     img.onload = () => {
       URL.revokeObjectURL(url);
-      const max = 1600;
+      const max = 1280;
       const scale = Math.min(1, max / Math.max(img.width, img.height));
-      if (scale === 1 && file.size < 900000){ resolve(file); return; }
+      if (scale === 1 && file.size < 500000){ resolve(file); return; }
       const c = document.createElement("canvas");
       c.width = Math.round(img.width * scale);
       c.height = Math.round(img.height * scale);
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      c.toBlob(b => resolve(b || file), "image/jpeg", 0.82);
+      c.toBlob(b => resolve(b || file), "image/jpeg", 0.78);
     };
     img.onerror = () => resolve(file);
     img.src = url;
@@ -2269,7 +2380,7 @@ async function onCallSignal(peer, obj){
     showCallUI(peer, call.video, true);
     setCallStatus(call.video ? "Incoming video call…" : "Incoming voice call…");
     if (notifOn() && !peers[peer].muted)
-      notify(peers[peer].name, call.video ? "📹 Video call" : "📞 Voice call");
+      notify(peers[peer].name, call.video ? "📹 Video call" : "📞 Voice call", peer);
     if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]);
     call.ringTimeout = setTimeout(() => {
       if (call && call.incoming && !call.pc) endCall(false);
@@ -2344,7 +2455,7 @@ async function startApp(){
   for (const code in peers) peerTopics[code] = await topicFor(code);
   await loadLastMessages();
   renderRequests(); renderChatList(); updateConnStatus();
-  applyWallpaper(); syncMutedNative(); cleanupExpired();
+  applyWallpaper(); syncMutedNative(); syncPeerNames(); cleanupExpired();
   if (localStorage.getItem("moku_secure") === "1" && Native && Native.setSecure)
     Native.setSecure(true);
   if (Native && Native.setNotifyTopic) Native.setNotifyTopic(myTopic);

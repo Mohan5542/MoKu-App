@@ -47,6 +47,12 @@ Private chat app for two phones. No account, no phone number, **no database**,
   image/GIF in chat to save it as a sticker. (WhatsApp's private in-app
   packs cannot be read by other apps on Android; the Media folder holds
   all received/saved stickers.)
+- Stickers render exactly like WhatsApp: transparent, no bubble/background.
+  Media shows instantly on the sender side, chunks are large and sent in
+  parallel, receivers assemble in memory and see a thumbnail + % while
+  downloading.
+- Notifications are grouped per chat like WhatsApp: one entry per person
+  with the latest message lines and a count; opening the chat clears it.
 - **Automatic updates:** the app checks for a new version every 15 seconds
   while open and updates itself — no update button. It never interrupts
   typing, recording or a call.
@@ -73,7 +79,7 @@ whole app is one HTML bundle (`app/src/main/assets/bundle.html`).
 Requires JDK 17 + Android SDK (build-tools 35, platform android-35):
 
 ```bash
-./build-apk.sh   # produces MoKu-v1.3.apk
+./build-apk.sh   # produces MoKu-v1.4.apk
 ```
 
 The signing keystore is generated locally at `tools/certs/moku.keystore`
