@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "notes": "First MoKu release: private code chat with photos, videos, voice, stickers and GIFs",
+  "version": "1.1.0",
+  "notes": "Offline messages, chats-only home, invite code in Settings, multi-select photos/videos, professional UI",
   "bundleUrl": "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/bundle.html",
-  "sha256": "65978b2a616b5299d0300691714c3e5deeda166a6a9fe4970f47cb5b94d218b6"
+  "sha256": "5e8c1cfef4b05193ab90d65ae88acd98f4be0cb95e615d852c30ce4ba59ac6f5"
 }

@@ -18,8 +18,14 @@ Private chat app for two phones. No account, no phone number, **no database**,
   reliability). Relays see only unreadable ciphertext and hashed topic names —
   never message content, names or codes — and store nothing.
 - There is no server and no database of ours. Chat history lives only inside
-  the app on each phone. If one phone is offline, the message waits on the
-  sender's phone and delivers automatically when both are online.
+  the app on each phone. **Offline delivery works:** each phone holds a
+  persistent relay session, so encrypted messages sent while a phone is
+  offline wait in the relay queue (unreadable ciphertext) and deliver when
+  MoKu reconnects. The sender also keeps a copy in its outbox and re-sends
+  until the other phone confirms delivery, so messages are not lost.
+- Home screen is the chats list only; invite code, add-by-code and all
+  settings live in the Settings tab. Photos and videos can be multi-selected
+  and sent together. Long-press a message for reactions, reply, copy, delete.
 - Extras: typing indicator, delivered/seen ticks, online status, app-lock
   PIN, screenshot blocking, delete chat.
 
@@ -57,8 +63,10 @@ apps" when Android asks). No Play Store, no fees.
 
 ## Honest limits
 
-- Both phones must be online for messages to deliver (no database = no
-  offline delivery). Queued messages send automatically when both are back.
+- Offline messages wait as unreadable ciphertext in free relay queues until
+  the other phone reconnects. Relay queue retention is best-effort (public
+  relays may expire very old queued messages); the sender outbox re-send is
+  the second safety net.
 - Android only for now. iPhone background rules do not allow this zero-cost
   design to run reliably.
 - Very large videos are slow; MoKu caps files at 25 MB.
