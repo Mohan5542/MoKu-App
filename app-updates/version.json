@@ -1,8 +1,8 @@
 {
-  "version": "1.5.0",
-  "notes": "Self-updating app: every change applies inside MoKu automatically",
+  "version": "1.6.0",
+  "notes": "Live typing, 6-char invite + link, DP, WhatsApp UI, call permissions",
   "bundleUrl": "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/bundle.html",
-  "sha256": "93ebadd42bbe618abdf0d86ad8bca47ec72fb7a0d4e6da90271b65dc905a9a08",
-  "apkVersion": 5,
+  "sha256": "2cb7fbe2d5ce44492fc33acd58580c2970263bf0c3d0393f3e9bef75f78cd063",
+  "apkVersion": 6,
   "apkUrl": "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/moku.apk.b64"
 }

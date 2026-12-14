@@ -69,6 +69,8 @@ public class MainActivity extends Activity {
     private static final int REQ_PERMISSIONS = 41;
     private static final int REQ_FILE = 42;
     private static final int REQ_STICKERS = 43;
+    private static final int REQ_CALL_PERMISSIONS = 44;
+    private String pendingInvite = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -79,6 +81,7 @@ public class MainActivity extends Activity {
         }
         createNotificationChannels();
         requestRuntimePermissions();
+        pendingInvite = inviteCodeFromIntent(getIntent());
         startKeepAlive();
 
         webView = new WebView(this);
@@ -159,6 +162,50 @@ public class MainActivity extends Activity {
         }
 
         webView.loadUrl("https://moku.app/");
+    }
+
+    private String inviteCodeFromIntent(Intent intent) {
+        try {
+            Uri data = intent == null ? null : intent.getData();
+            if (data != null && "moku".equals(data.getScheme())
+                    && "invite".equals(data.getHost())) {
+                String code = data.getLastPathSegment();
+                if (code != null && !code.isEmpty())
+                    return code.toUpperCase();
+            }
+        } catch (Exception ignored) { }
+        return null;
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String code = inviteCodeFromIntent(intent);
+        if (code != null) {
+            pendingInvite = code;
+            if (webView != null) {
+                webView.evaluateJavascript(
+                        "window.__mokuInvite && window.__mokuInvite("
+                                + JSONObject.quote(code) + ")", null);
+                pendingInvite = null;
+            }
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode,
+            String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions,
+                grantResults);
+        if (requestCode == REQ_CALL_PERMISSIONS) {
+            boolean granted = grantResults.length > 0;
+            for (int r : grantResults)
+                if (r != PackageManager.PERMISSION_GRANTED) granted = false;
+            if (webView != null) webView.evaluateJavascript(
+                    "window.__mokuPermResult && window.__mokuPermResult("
+                            + granted + ")", null);
+        }
     }
 
     @Override
@@ -543,6 +590,35 @@ public class MainActivity extends Activity {
                             Toast.LENGTH_SHORT).show());
                 }
             }, "moku-self-update").start();
+        }
+
+        @JavascriptInterface
+        public String getPendingInvite() {
+            String code = pendingInvite;
+            pendingInvite = null;
+            return code == null ? "" : code;
+        }
+
+        @JavascriptInterface
+        public void requestCallPermissions(boolean video) {
+            runOnUiThread(() -> {
+                java.util.List<String> needed = new ArrayList<>();
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                        != PackageManager.PERMISSION_GRANTED)
+                    needed.add(Manifest.permission.RECORD_AUDIO);
+                if (video && checkSelfPermission(Manifest.permission.CAMERA)
+                        != PackageManager.PERMISSION_GRANTED)
+                    needed.add(Manifest.permission.CAMERA);
+                if (needed.isEmpty()) {
+                    if (webView != null) webView.evaluateJavascript(
+                            "window.__mokuPermResult && "
+                                    + "window.__mokuPermResult(true)", null);
+                } else {
+                    requestPermissions(
+                            needed.toArray(new String[0]),
+                            REQ_CALL_PERMISSIONS);
+                }
+            });
         }
 
         @JavascriptInterface

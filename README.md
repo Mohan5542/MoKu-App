@@ -82,7 +82,7 @@ whole app is one HTML bundle (`app/src/main/assets/bundle.html`).
 Requires JDK 17 + Android SDK (build-tools 35, platform android-35):
 
 ```bash
-./build-apk.sh   # produces MoKu-v1.5.apk
+./build-apk.sh   # produces MoKu-v1.6.apk
 ```
 
 The signing keystore is generated locally at `tools/certs/moku.keystore`
