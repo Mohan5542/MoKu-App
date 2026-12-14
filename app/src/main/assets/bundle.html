@@ -436,7 +436,7 @@ body{background:radial-gradient(900px 600px at 85% -10%,#1d2a6b 0%,transparent 5
       <div class="card" style="padding:6px 18px">
         <div class="setrow" style="cursor:default">
           <div class="si">⬆️</div>
-          <div class="st2"><b>Automatic updates</b><span id="updateStatus">On — MoKu checks every 15 seconds and updates itself. No button needed.</span></div>
+          <div class="st2"><b>Automatic updates</b><span id="updateStatus">On — every change applies inside the app automatically. No reinstall, no button.</span></div>
           <span style="color:var(--mint);font-weight:800">ON</span>
         </div>
         <div class="setrow" style="cursor:default">
@@ -505,7 +505,7 @@ body{background:radial-gradient(900px 600px at 85% -10%,#1d2a6b 0%,transparent 5
 <input type="file" id="filePicker" style="display:none">
 <script>
 "use strict";
-const BUNDLE_VERSION = "1.4.0";
+const BUNDLE_VERSION = "1.5.0";
 const UPDATE_BASE = "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/";
 const BROKERS = [
   "wss://broker.emqx.io:8084/mqtt",
@@ -2222,6 +2222,23 @@ async function autoUpdateCheck(){
       { cache: "no-store" });
     if (!res.ok) return;
     const info = await res.json();
+    // Native (APK) self-update: app downloads the new APK itself and opens
+    // the installer. Only Android's one Install tap remains.
+    if (info.apkVersion && Native && Native.getApkVersion &&
+        Native.installApkUpdate &&
+        info.apkVersion > Native.getApkVersion()){
+      const tried = sessionStorage.getItem("moku_apk_tried");
+      const busyApk = $("msgInput").value.trim() ||
+        $("recBar").classList.contains("show") ||
+        (window.__mokuCallActive && window.__mokuCallActive());
+      if (!busyApk && tried !== String(info.apkVersion)){
+        sessionStorage.setItem("moku_apk_tried", String(info.apkVersion));
+        toast("✨ MoKu update ready — Install nokku bro");
+        Native.installApkUpdate(info.apkUrl ||
+          (UPDATE_BASE + "moku.apk.b64"));
+        return;
+      }
+    }
     if (compareVersion(info.version, BUNDLE_VERSION) <= 0) return;
     // Don't interrupt typing, recording or a call; retry in 15 seconds.
     const busy = $("msgInput").value.trim() ||

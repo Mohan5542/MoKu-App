@@ -1,6 +1,8 @@
 {
-  "version": "1.4.0",
-  "notes": "Stickers without background like WhatsApp, instant media, grouped notifications, UI polish",
+  "version": "1.5.0",
+  "notes": "Self-updating app: every change applies inside MoKu automatically",
   "bundleUrl": "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/bundle.html",
-  "sha256": "5b459f15c4f4e1230c25fd1ef9dbcf900269dc8d53c13fa9fcfbd5c1cb8a3e76"
+  "sha256": "93ebadd42bbe618abdf0d86ad8bca47ec72fb7a0d4e6da90271b65dc905a9a08",
+  "apkVersion": 5,
+  "apkUrl": "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/moku.apk.b64"
 }

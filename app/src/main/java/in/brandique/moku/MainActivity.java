@@ -30,6 +30,10 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 
 
 import java.io.ByteArrayInputStream;
@@ -475,6 +479,70 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setMutedCodes(String json) {
             prefs.edit().putString("muted_codes", json).apply();
+        }
+
+        @JavascriptInterface
+        public int getApkVersion() {
+            try {
+                return getPackageManager()
+                        .getPackageInfo(getPackageName(), 0).versionCode;
+            } catch (Exception e) {
+                return 0;
+            }
+        }
+
+        /**
+         * Self-update: download the new APK (base64 text in the repo, since
+         * the publish channel is text-only), decode it, and open the Android
+         * installer. Android always asks the user to tap Install once for
+         * security — everything else is automatic, inside the app.
+         */
+        @JavascriptInterface
+        public void installApkUpdate(String url) {
+            new Thread(() -> {
+                try {
+                    if (android.os.Build.VERSION.SDK_INT >= 26
+                            && !getPackageManager()
+                                    .canRequestPackageInstalls()) {
+                        Intent settings = new Intent(
+                                android.provider.Settings
+                                        .ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:" + getPackageName()));
+                        settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(settings);
+                        return;
+                    }
+                    HttpURLConnection conn = (HttpURLConnection)
+                            new URL(url).openConnection();
+                    conn.setConnectTimeout(20000);
+                    conn.setReadTimeout(60000);
+                    ByteArrayOutputStream data = new ByteArrayOutputStream();
+                    try (InputStream in = conn.getInputStream()) {
+                        byte[] buf = new byte[32768];
+                        int n;
+                        while ((n = in.read(buf)) > 0) data.write(buf, 0, n);
+                    }
+                    String b64 = data.toString("UTF-8")
+                            .replaceAll("\\s", "");
+                    byte[] apk = Base64.decode(b64, Base64.DEFAULT);
+                    File out = new File(getCacheDir(), "moku-update.apk");
+                    try (FileOutputStream fos = new FileOutputStream(out)) {
+                        fos.write(apk);
+                    }
+                    Uri uri = Uri.parse("content://in.brandique.moku"
+                            + ".fileprovider/moku-update.apk");
+                    Intent install = new Intent(Intent.ACTION_VIEW);
+                    install.setDataAndType(uri,
+                            "application/vnd.android.package-archive");
+                    install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                            | Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(install);
+                } catch (Exception e) {
+                    runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                            "Update download failed, will retry",
+                            Toast.LENGTH_SHORT).show());
+                }
+            }, "moku-self-update").start();
         }
 
         @JavascriptInterface

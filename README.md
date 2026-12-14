@@ -53,9 +53,12 @@ Private chat app for two phones. No account, no phone number, **no database**,
   downloading.
 - Notifications are grouped per chat like WhatsApp: one entry per person
   with the latest message lines and a count; opening the chat clears it.
-- **Automatic updates:** the app checks for a new version every 15 seconds
-  while open and updates itself — no update button. It never interrupts
-  typing, recording or a call.
+- **Automatic updates — never reinstall:** the app checks every 15 seconds
+  while open. Feature/UI changes (bundle) apply silently inside the app.
+  Even native changes self-update: the app downloads the new APK from
+  `app-updates/moku.apk.b64` itself and opens the Android installer — the
+  only tap left is Android's own Install confirmation, which no app can
+  skip. It never interrupts typing, recording or a call.
 
 ## In-app auto update
 
@@ -79,7 +82,7 @@ whole app is one HTML bundle (`app/src/main/assets/bundle.html`).
 Requires JDK 17 + Android SDK (build-tools 35, platform android-35):
 
 ```bash
-./build-apk.sh   # produces MoKu-v1.4.apk
+./build-apk.sh   # produces MoKu-v1.5.apk
 ```
 
 The signing keystore is generated locally at `tools/certs/moku.keystore`
