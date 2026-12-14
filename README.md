@@ -1,0 +1,93 @@
+# MoKu 🔐
+
+Private chat app for two phones. No account, no phone number, **no database**,
+₹0 running cost.
+
+## How it works
+
+- On first open, the phone creates a secret key that never leaves the device.
+  Your **MoKu code** (`XXXX-XXXX-XXXX-XXXX`) is derived from that key, so every
+  install gets its own separate code and nobody can impersonate it.
+- Share your code with one person. They enter it in their MoKu app, you get a
+  chat request, you tap **Accept** — and the private chat opens. Nobody else
+  can join that chat.
+- Text, photos, videos, voice messages, audio, stickers, GIFs and files are
+  **end-to-end encrypted** (ECDH P-256 + AES-GCM) before they leave the phone.
+  Only the two phones in the chat can read them.
+- Encrypted bytes travel through free public MQTT relays (several at once, for
+  reliability). Relays see only unreadable ciphertext and hashed topic names —
+  never message content, names or codes — and store nothing.
+- There is no server and no database of ours. Chat history lives only inside
+  the app on each phone. If one phone is offline, the message waits on the
+  sender's phone and delivers automatically when both are online.
+- Extras: typing indicator, delivered/seen ticks, online status, app-lock
+  PIN, screenshot blocking, delete chat.
+
+## In-app auto update
+
+Same model as the Shaalix student app. The APK is a small native shell; the
+whole app is one HTML bundle (`app/src/main/assets/bundle.html`).
+
+- `app-updates/version.json` in this repo announces the latest bundle version
+  and its SHA-256.
+- The installed app checks it on start. If a newer version exists, a
+  **"New version available — Update"** banner appears inside the app.
+- Tapping Update downloads `app-updates/bundle.html`, verifies the SHA-256,
+  saves it inside the app and reloads. All changes apply immediately —
+  **no reinstall, no new APK**.
+- To publish an update: edit the bundle, bump `BUNDLE_VERSION` inside it,
+  copy it to `app-updates/bundle.html`, update `app-updates/version.json`
+  (version + sha256), and push. A new APK is only needed if the native
+  shell itself changes.
+
+## Build the APK
+
+Requires JDK 17 + Android SDK (build-tools 35, platform android-35):
+
+```bash
+./build-apk.sh   # produces MoKu-v1.0.apk
+```
+
+The signing keystore is generated locally at `tools/certs/moku.keystore`
+on first build and must **never be committed** (it is git-ignored). Keep the
+same keystore for every future APK so updates install over the old app.
+
+Install the APK directly on both Android phones (allow "install unknown
+apps" when Android asks). No Play Store, no fees.
+
+## Honest limits
+
+- Both phones must be online for messages to deliver (no database = no
+  offline delivery). Queued messages send automatically when both are back.
+- Android only for now. iPhone background rules do not allow this zero-cost
+  design to run reliably.
+- Very large videos are slow; MoKu caps files at 25 MB.
+- Free public relays are best-effort. MoKu connects to several at once and
+  sends on all of them, so one relay being down does not break chat.
+  Relays can see connection timing/metadata, never content.
+
+## Tests
+
+```bash
+node tests/core.test.mjs
+```
+
+Covers code format, chunking, version comparison, the MQTT packet codec and
+the ECDH + AES-GCM encryption roundtrip (including that a third party
+cannot decrypt).
+
+## Project layout
+
+```
+app/src/main/assets/bundle.html   the whole app (UI + crypto + transport)
+app/src/main/java/in/brandique/moku/
+  MainActivity.java               WebView shell + OTA bundle loader + bridge
+  KeepAliveService.java           foreground service so messages arrive
+app/src/main/AndroidManifest.xml
+app-updates/bundle.html           latest bundle served to installed apps
+app-updates/version.json          latest version + SHA-256 for auto update
+build-apk.sh                      Gradle-free APK build
+tests/core.test.mjs               core unit tests
+```
+
+Built by BrandiQue Web Solutions.

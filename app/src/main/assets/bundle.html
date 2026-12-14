@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>MoKu</title>
+<style>
+:root{
+  --bg:#0a0e24; --bg2:#101736; --card:#161e42; --card2:#1c2652;
+  --violet:#7c5cff; --violet2:#9d7bff; --mint:#2ee6a8; --pink:#ff5c8a;
+  --text:#f2f4ff; --muted:#9aa3c7; --line:rgba(255,255,255,.08);
+  --bubble-me:linear-gradient(135deg,#7c5cff,#5a3df0); --bubble-peer:#1e2850;
+  --danger:#ff5c6c; --ok:#2ee6a8;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);
+  font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overscroll-behavior:none}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;position:relative;
+  background:radial-gradient(900px 500px at 85% -10%,rgba(124,92,255,.28),transparent 60%),
+             radial-gradient(700px 420px at -10% 110%,rgba(46,230,168,.14),transparent 60%),var(--bg)}
+.screen{flex:1;display:none;flex-direction:column;min-height:0}
+.screen.active{display:flex}
+.topbar{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;
+  border-bottom:1px solid var(--line);background:rgba(10,14,36,.72);backdrop-filter:blur(10px)}
+.logo{width:42px;height:42px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--violet),#4a2fd6 55%,#173a8f);font-weight:800;font-size:19px;
+  box-shadow:0 6px 18px rgba(124,92,255,.45);position:relative}
+.logo:after{content:"";position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;border-radius:50%;
+  background:var(--mint);border:2.5px solid var(--bg)}
+.topbar h1{font-size:20px;margin:0;letter-spacing:.3px}
+.topbar .sub{font-size:12px;color:var(--muted);margin-top:1px}
+.iconbtn{margin-left:auto;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card);color:var(--text);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.iconbtn:active{transform:scale(.94)}
+.scroll{flex:1;overflow-y:auto;padding:16px;min-height:0}
+.card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);
+  border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 10px 28px rgba(0,0,0,.28)}
+.card h2{margin:0 0 6px;font-size:16px}
+.card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
+.mycode{font-size:21px;font-weight:800;letter-spacing:2.5px;text-align:center;padding:14px 6px;margin:12px 0;
+  background:rgba(124,92,255,.13);border:1.5px dashed rgba(157,123,255,.55);border-radius:14px;color:#d9ccff;
+  user-select:all;word-break:break-all}
+.row{display:flex;gap:10px}
+.btn{flex:1;width:100%;border:none;border-radius:14px;padding:13px 14px;font-size:15px;font-weight:700;cursor:pointer;
+  background:linear-gradient(135deg,var(--violet),#5a3df0);color:#fff;box-shadow:0 8px 20px rgba(124,92,255,.35)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--card);border:1px solid var(--line);box-shadow:none;color:var(--text)}
+.btn.mint{background:linear-gradient(135deg,#17c98d,#0ea873);box-shadow:0 8px 20px rgba(46,230,168,.28)}
+.btn.danger{background:linear-gradient(135deg,#ff5c6c,#d63a4b);box-shadow:none}
+.btn:disabled{opacity:.5}
+input[type=text],input[type=password]{width:100%;padding:14px;border-radius:14px;border:1.5px solid var(--line);
+  background:#0d1330;color:var(--text);font-size:16px;outline:none}
+input:focus{border-color:var(--violet)}
+label{font-size:13px;color:var(--muted);display:block;margin:0 0 7px 2px}
+.chatitem{display:flex;align-items:center;gap:13px;padding:14px;border-radius:18px;background:var(--card);
+  border:1px solid var(--line);margin-bottom:10px;cursor:pointer}
+.chatitem:active{background:var(--card2)}
+.avatar{width:50px;height:50px;border-radius:16px;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:20px;font-weight:800;color:#fff;background:linear-gradient(135deg,#ff5c8a,#7c5cff)}
+.avatarWrap{position:relative;flex:none}
+.presenceDot{position:absolute;right:-2px;bottom:-2px;width:13px;height:13px;border-radius:50%;
+  background:#5a6285;border:2.5px solid var(--bg)}
+.presenceDot.on{background:var(--mint)}
+.chatitem .nm{font-weight:700;font-size:16px}
+.chatitem .last{color:var(--muted);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
+.chatitem .when{margin-left:auto;color:var(--muted);font-size:11.5px;flex:none;text-align:right}
+.badge{background:var(--mint);color:#04241a;font-size:11px;font-weight:800;border-radius:999px;
+  min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px;margin-top:4px}
+.empty{text-align:center;color:var(--muted);padding:34px 22px;line-height:1.6;font-size:14.5px}
+.empty .big{font-size:46px;display:block;margin-bottom:10px}
+.reqcard{border:1.5px solid rgba(46,230,168,.5);background:linear-gradient(160deg,rgba(46,230,168,.12),var(--card))}
+#updateBanner{display:none;margin:12px 16px 0;padding:14px 16px;border-radius:16px;
+  background:linear-gradient(135deg,rgba(46,230,168,.2),rgba(124,92,255,.2));
+  border:1.5px solid rgba(46,230,168,.55);align-items:center;gap:12px}
+#updateBanner.show{display:flex}
+#updateBanner .t{flex:1;font-size:14px;line-height:1.45}
+#updateBanner button{border:none;border-radius:11px;padding:10px 16px;font-weight:800;cursor:pointer;
+  background:var(--mint);color:#04241a;font-size:14px}
+/* chat screen */
+#chatHead .avatar{width:42px;height:42px;border-radius:13px;font-size:17px}
+#chatHead .nm{font-weight:700;font-size:16.5px}
+#chatHead .st{font-size:12px;color:var(--muted)}
+#chatHead .st.on{color:var(--mint)}
+#msgs{flex:1;overflow-y:auto;padding:16px 14px 8px;min-height:0;display:flex;flex-direction:column;gap:3px}
+.daysep{align-self:center;background:rgba(255,255,255,.08);color:var(--muted);font-size:11.5px;
+  padding:4px 12px;border-radius:999px;margin:10px 0 8px}
+.bub{max-width:79%;padding:9px 12px 6px;border-radius:18px;font-size:15.5px;line-height:1.45;
+  word-break:break-word;position:relative;animation:pop .16s ease}
+@keyframes pop{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.bub.me{align-self:flex-end;background:var(--bubble-me);border-bottom-right-radius:5px;color:#fff}
+.bub.peer{align-self:flex-start;background:var(--bubble-peer);border-bottom-left-radius:5px}
+.bub .meta{font-size:10.5px;opacity:.75;text-align:right;margin-top:3px}
+.bub .tick{font-weight:800;letter-spacing:-2px;margin-left:4px}
+.bub img,.bub video{max-width:100%;border-radius:12px;display:block;cursor:pointer}
+.bub audio{width:225px;max-width:100%}
+.bub .stickerBig{font-size:74px;line-height:1.15;text-align:center;padding:2px 8px}
+.bub.stickerBub{background:transparent!important;padding:2px}
+.bub .filebox{display:flex;gap:10px;align-items:center}
+.bub .filebox .fi{font-size:26px}
+.bub .prog{height:5px;border-radius:99px;background:rgba(255,255,255,.22);margin-top:7px;overflow:hidden}
+.bub .prog i{display:block;height:100%;background:var(--mint);border-radius:99px;transition:width .2s}
+.typing{align-self:flex-start;background:var(--bubble-peer);border-radius:16px;border-bottom-left-radius:5px;
+  padding:11px 15px;display:none;gap:4px}
+.typing.show{display:flex}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:tp 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+#composer{padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);
+  background:rgba(10,14,36,.8);backdrop-filter:blur(10px)}
+#composer .bar{display:flex;align-items:flex-end;gap:8px}
+.cbtn{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);
+  color:var(--text);font-size:19px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.cbtn:active{transform:scale(.92)}
+#msgInput{flex:1;resize:none;border:1.5px solid var(--line);background:#0d1330;color:var(--text);
+  border-radius:22px;padding:12px 16px;font-size:16px;font-family:inherit;outline:none;max-height:120px;line-height:1.35}
+#msgInput:focus{border-color:var(--violet)}
+#sendBtn{background:linear-gradient(135deg,var(--violet),#5a3df0);border:none;color:#fff;
+  box-shadow:0 6px 16px rgba(124,92,255,.45)}
+#recBar{display:none;align-items:center;gap:12px;padding:6px 4px}
+#recBar.show{display:flex}
+.recdot{width:13px;height:13px;border-radius:50%;background:var(--danger);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+#attachMenu,#stickerPanel{display:none;padding:12px 4px 4px}
+#attachMenu.show{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.att{display:flex;flex-direction:column;align-items:center;gap:7px;background:var(--card);
+  border:1px solid var(--line);border-radius:16px;padding:14px 4px;cursor:pointer;font-size:12px;color:var(--muted)}
+.att .ai{font-size:25px}
+#stickerPanel.show{display:block}
+#stickerGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-height:190px;overflow-y:auto}
+#stickerGrid button{font-size:33px;background:var(--card);border:1px solid var(--line);border-radius:13px;
+  padding:8px 0;cursor:pointer}
+#stickerGrid button:active{transform:scale(1.15)}
+/* modal / toast / viewer */
+#modal{position:fixed;inset:0;background:rgba(4,6,20,.72);display:none;align-items:flex-end;justify-content:center;z-index:50}
+#modal.show{display:flex}
+#modalBox{background:var(--bg2);border:1px solid var(--line);border-bottom:none;width:100%;max-width:560px;
+  border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));animation:up .22s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+#modalBox h3{margin:0 0 8px;font-size:18px}
+#modalBox p{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 16px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#232c5c;
+  border:1px solid var(--line);color:var(--text);padding:11px 18px;border-radius:999px;font-size:14px;
+  opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:88vw;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#viewer{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;z-index:60}
+#viewer.show{display:flex}
+#viewer img,#viewer video{max-width:100%;max-height:92dvh}
+#viewer .x{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;width:42px;height:42px;
+  border-radius:50%;background:rgba(255,255,255,.14);color:#fff;border:none;font-size:19px;cursor:pointer}
+.setrow{display:flex;align-items:center;gap:12px;padding:15px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.setrow:last-child{border-bottom:none}
+.setrow .si{font-size:20px;width:30px;text-align:center}
+.setrow .st2{flex:1}
+.setrow .st2 b{display:block;font-size:15px}
+.setrow .st2 span{color:var(--muted);font-size:12.5px}
+.switch{width:50px;height:29px;border-radius:999px;background:#2a3468;position:relative;flex:none;transition:.2s}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:var(--mint)}
+.switch.on:after{left:24px}
+#lockScreen{align-items:center;justify-content:center;text-align:center;padding:30px}
+#lockScreen .logo{width:78px;height:78px;border-radius:24px;font-size:34px;margin-bottom:18px}
+.pinDots{display:flex;gap:13px;margin:20px 0 26px}
+.pinDots i{width:15px;height:15px;border-radius:50%;border:2px solid var(--violet2)}
+.pinDots i.f{background:var(--violet2)}
+.pinPad{display:grid;grid-template-columns:repeat(3,74px);gap:13px}
+.pinPad button{height:64px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+  color:var(--text);font-size:24px;font-weight:700;cursor:pointer}
+.pinPad button:active{background:var(--violet)}
+.small{font-size:12px;color:var(--muted);line-height:1.55}
+.center{text-align:center}
+.mt{margin-top:14px}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- LOCK -->
+  <div class="screen" id="lockScreen">
+    <div class="logo">M</div>
+    <h1 style="margin:0">MoKu</h1>
+    <p class="small">Enter your PIN to open</p>
+    <div class="pinDots" id="pinDots"><i></i><i></i><i></i><i></i></div>
+    <div class="pinPad" id="pinPad"></div>
+  </div>
+
+  <!-- HOME -->
+  <div class="screen" id="homeScreen">
+    <div class="topbar">
+      <div class="logo">M</div>
+      <div><h1>MoKu</h1><div class="sub" id="connStatus">Connecting…</div></div>
+      <button class="iconbtn" id="settingsBtn" title="Settings">⚙️</button>
+    </div>
+    <div id="updateBanner">
+      <div class="t"><b>New version available</b><br><span id="updateNotes" class="small"></span></div>
+      <button id="updateNowBtn">Update</button>
+    </div>
+    <div class="scroll">
+      <div id="requestsBox"></div>
+      <div class="card">
+        <h2>🔐 Your MoKu code</h2>
+        <p>Share this code with the person you want to chat with. They enter it in their MoKu app, you accept, and your private chat opens. Nobody else can join.</p>
+        <div class="mycode" id="myCode">…</div>
+        <div class="row">
+          <button class="btn ghost" id="copyCodeBtn">📋 Copy code</button>
+          <button class="btn ghost" id="shareCodeBtn">↗️ Share</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>➕ Add a person by code</h2>
+        <p style="margin-bottom:12px">Enter their MoKu code. They will get a request — chat opens after they accept.</p>
+        <label>Their MoKu code</label>
+        <input type="text" id="peerCodeInput" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <div class="mt"><button class="btn mint" id="addPeerBtn">Send chat request</button></div>
+        <p class="small center mt" id="addPeerStatus"></p>
+      </div>
+      <h2 style="font-size:15px;color:var(--muted);margin:4px 2px 10px">YOUR CHATS</h2>
+      <div id="chatList"></div>
+      <p class="small center" style="padding:8px 16px 20px">🔒 End-to-end encrypted · No database · Messages live only on the two phones.<br>Both phones must be online for messages to deliver.</p>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="screen" id="chatScreen">
+    <div class="topbar" id="chatHead">
+      <button class="iconbtn" id="backBtn" style="margin:0">←</button>
+      <div class="avatarWrap"><div class="avatar" id="chatAvatar">?</div><div class="presenceDot" id="chatPresence"></div></div>
+      <div style="min-width:0"><div class="nm" id="chatName">—</div><div class="st" id="chatStatus">offline</div></div>
+      <button class="iconbtn" id="chatMenuBtn">⋮</button>
+    </div>
+    <div id="msgs"></div>
+    <div id="composer">
+      <div id="attachMenu">
+        <div class="att" data-att="photo"><span class="ai">🖼️</span>Photo</div>
+        <div class="att" data-att="video"><span class="ai">🎬</span>Video</div>
+        <div class="att" data-att="gif"><span class="ai">🎞️</span>GIF</div>
+        <div class="att" data-att="audio"><span class="ai">🎵</span>Audio</div>
+        <div class="att" data-att="stickerimg"><span class="ai">🌟</span>Sticker</div>
+        <div class="att" data-att="camera"><span class="ai">📷</span>Camera</div>
+        <div class="att" data-att="file"><span class="ai">📁</span>File</div>
+        <div class="att" data-att="close"><span class="ai">✕</span>Close</div>
+      </div>
+      <div id="stickerPanel"><div id="stickerGrid"></div></div>
+      <div id="recBar">
+        <div class="recdot"></div><b id="recTime">0:00</b>
+        <span class="small" style="flex:1">Recording voice…</span>
+        <button class="btn ghost" id="recCancel" style="flex:none;padding:9px 16px">Cancel</button>
+        <button class="btn mint" id="recSend" style="flex:none;padding:9px 18px">Send ➤</button>
+      </div>
+      <div class="bar" id="composerBar">
+        <button class="cbtn" id="stickerBtn">😀</button>
+        <textarea id="msgInput" rows="1" placeholder="Message"></textarea>
+        <button class="cbtn" id="attachBtn">📎</button>
+        <button class="cbtn" id="micBtn">🎤</button>
+        <button class="cbtn" id="sendBtn" style="display:none">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="screen" id="settingsScreen">
+    <div class="topbar">
+      <button class="iconbtn" id="settingsBack" style="margin:0">←</button>
+      <div><h1 style="font-size:18px">Settings</h1><div class="sub" id="versionLabel">MoKu</div></div>
+    </div>
+    <div class="scroll">
+      <div class="card">
+        <label>Your name (shown to people you chat with)</label>
+        <input type="text" id="myNameInput" maxlength="30" placeholder="Your name">
+        <div class="mt"><button class="btn ghost" id="saveNameBtn">Save name</button></div>
+      </div>
+      <div class="card" style="padding:6px 18px">
+        <div class="setrow" id="checkUpdateRow">
+          <div class="si">⬆️</div>
+          <div class="st2"><b>Check for updates</b><span id="updateStatus">New versions install inside the app — no reinstall</span></div>
+          <span>›</span>
+        </div>
+        <div class="setrow" id="pinRow">
+          <div class="si">🔑</div>
+          <div class="st2"><b>App lock PIN</b><span id="pinStatus">Off</span></div>
+          <span>›</span>
+        </div>
+        <div class="setrow" id="secureRow">
+          <div class="si">🛡️</div>
+          <div class="st2"><b>Block screenshots</b><span>Screenshots and screen recording blocked in MoKu</span></div>
+          <div class="switch" id="secureSwitch"></div>
+        </div>
+        <div class="setrow" id="aboutRow">
+          <div class="si">ℹ️</div>
+          <div class="st2"><b>About MoKu privacy</b><span>How your chats stay private</span></div>
+          <span>›</span>
+        </div>
+      </div>
+      <p class="small center">MoKu · Private chat for two phones<br>No account · No phone number · No database</p>
+    </div>
+  </div>
+</div>
+
+<div id="modal"><div id="modalBox"></div></div>
+<div id="viewer"><button class="x" id="viewerX">✕</button><div id="viewerBody"></div></div>
+<div id="toast"></div>
+<input type="file" id="filePicker" style="display:none">
+<script>
+"use strict";
+const BUNDLE_VERSION = "1.0.0";
+const UPDATE_BASE = "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/";
+const BROKERS = [
+  "wss://broker.emqx.io:8084/mqtt",
+  "wss://test.mosquitto.org:8081/mqtt",
+  "wss://broker.hivemq.com:8884/mqtt",
+  "wss://mqtt.eclipseprojects.io:443/mqtt"
+];
+const MAX_FILE_BYTES = 25 * 1024 * 1024;
+const CHUNK_CHARS = 15000;
+
+/*CORE-START*/
+// ---------- pure helpers (unit-tested in tests/core.test.mjs) ----------
+const B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+function bytesToCode(bytes){ // 10 bytes -> 16 chars, grouped XXXX-XXXX-XXXX-XXXX
+  let bits = 0, val = 0, out = "";
+  for (const b of bytes){ val = (val << 8) | b; bits += 8;
+    while (bits >= 5){ bits -= 5; out += B32[(val >>> bits) & 31]; } }
+  out = out.slice(0, 16);
+  return out.replace(/(.{4})(?=.)/g, "$1-");
+}
+function normalizeCode(s){
+  s = String(s || "").toUpperCase().replace(/[^0-9A-Z]/g, "")
+      .replace(/O/g, "0").replace(/[IL]/g, "1");
+  if (s.length !== 16) return null;
+  for (const c of s) if (!B32.includes(c)) return null;
+  return s.replace(/(.{4})(?=.)/g, "$1-");
+}
+function b64encode(buf){
+  const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  let s = ""; const CH = 0x8000;
+  for (let i = 0; i < bytes.length; i += CH)
+    s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  return btoa(s);
+}
+function b64decode(str){
+  const bin = atob(str); const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function splitChunks(str, size){
+  const parts = [];
+  for (let i = 0; i < str.length; i += size) parts.push(str.slice(i, i + size));
+  return parts.length ? parts : [""];
+}
+function compareVersion(a, b){ // returns 1 if a>b, -1 if a<b, 0 equal
+  const pa = String(a).split(".").map(n => parseInt(n, 10) || 0);
+  const pb = String(b).split(".").map(n => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++){
+    if ((pa[i] || 0) > (pb[i] || 0)) return 1;
+    if ((pa[i] || 0) < (pb[i] || 0)) return -1;
+  }
+  return 0;
+}
+// ---------- MQTT 3.1.1 packet codec ----------
+function mqttEncLen(n){ const o = []; do { let d = n % 128; n = Math.floor(n / 128);
+  if (n > 0) d |= 0x80; o.push(d); } while (n > 0); return o; }
+function mqttEncStr(s){ const b = new TextEncoder().encode(s);
+  return [b.length >> 8, b.length & 255, ...b]; }
+function mqttPacket(type, body){ return new Uint8Array([type, ...mqttEncLen(body.length), ...body]); }
+function mqttParse(buf){ // returns {type, flags, body} or null if incomplete
+  if (buf.length < 2) return null;
+  let mult = 1, len = 0, i = 1, digit;
+  do { if (i >= buf.length) return null; digit = buf[i++];
+    len += (digit & 127) * mult; mult *= 128; } while (digit & 128);
+  if (buf.length < i + len) return null;
+  return { type: buf[0] >> 4, flags: buf[0] & 15,
+           body: buf.subarray(i, i + len), total: i + len };
+}
+function mqttParsePublish(flags, body){
+  const tlen = (body[0] << 8) | body[1];
+  const topic = new TextDecoder().decode(body.subarray(2, 2 + tlen));
+  let off = 2 + tlen; const qos = (flags >> 1) & 3; let pid = 0;
+  if (qos > 0){ pid = (body[off] << 8) | body[off + 1]; off += 2; }
+  return { topic, qos, pid, payload: body.subarray(off) };
+}
+/*CORE-END*/
+
+// ---------- small utils ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+const Native = window.MoKuNative || null;
+let toastTimer = null;
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2800);
+}
+function fmtTime(ts){
+  const d = new Date(ts);
+  return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+function fmtDay(ts){
+  const d = new Date(ts), now = new Date();
+  const same = (a, b) => a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  if (same(d, now)) return "Today";
+  const y = new Date(now); y.setDate(now.getDate() - 1);
+  if (same(d, y)) return "Yesterday";
+  return d.toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+}
+function fmtSize(n){
+  if (n < 1024) return n + " B";
+  if (n < 1048576) return (n / 1024).toFixed(0) + " KB";
+  return (n / 1048576).toFixed(1) + " MB";
+}
+async function sha256Hex(str){
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+async function topicFor(code){ return "moku1/" + (await sha256Hex("moku-topic:" + code)).slice(0, 40); }
+
+// ---------- IndexedDB ----------
+let db = null;
+function openDB(){
+  return new Promise((res, rej) => {
+    const r = indexedDB.open("moku-db", 1);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      d.createObjectStore("messages", { keyPath: "id" });
+      d.createObjectStore("media", { keyPath: "id" });
+      d.createObjectStore("outbox", { keyPath: "id" });
+      d.createObjectStore("chunks", { keyPath: "id" });
+    };
+    r.onsuccess = () => { db = r.result; res(); };
+    r.onerror = () => rej(r.error);
+  });
+}
+function idb(store, mode, fn){
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, mode);
+    const req = fn(tx.objectStore(store));
+    tx.oncomplete = () => res(req && req.result);
+    tx.onerror = () => rej(tx.error);
+    if (req) req.onerror = () => rej(req.error);
+  });
+}
+const dbPut = (s, v) => idb(s, "readwrite", st => st.put(v));
+const dbGet = (s, k) => idb(s, "readonly", st => st.get(k));
+const dbDel = (s, k) => idb(s, "readwrite", st => st.delete(k));
+const dbAll = s => idb(s, "readonly", st => st.getAll());
+
+// ---------- identity & crypto ----------
+let me = null;            // {code, name, pubJwk, privJwk}
+let peers = {};           // code -> {code, name, pubJwk, addedAt, unread}
+let pendingReqs = {};     // code -> {code, name, pubJwk, ts}
+let sentReqs = {};        // code -> ts
+const sharedKeys = {};    // code -> CryptoKey
+const presence = {};      // code -> bool
+let myTopic = null;
+const peerTopics = {};    // code -> topic base
+
+async function codeFromPubJwk(pubJwk){
+  const key = await crypto.subtle.importKey("jwk", pubJwk,
+    { name: "ECDH", namedCurve: "P-256" }, true, []);
+  const raw = await crypto.subtle.exportKey("raw", key);
+  const hash = await crypto.subtle.digest("SHA-256", raw);
+  return bytesToCode(new Uint8Array(hash).slice(0, 10));
+}
+async function createIdentity(name){
+  const kp = await crypto.subtle.generateKey(
+    { name: "ECDH", namedCurve: "P-256" }, true, ["deriveKey", "deriveBits"]);
+  const pubJwk = await crypto.subtle.exportKey("jwk", kp.publicKey);
+  const privJwk = await crypto.subtle.exportKey("jwk", kp.privateKey);
+  const code = await codeFromPubJwk(pubJwk);
+  me = { code, name, pubJwk, privJwk };
+  localStorage.setItem("moku_me", JSON.stringify(me));
+}
+function savePeers(){ localStorage.setItem("moku_peers", JSON.stringify(peers)); }
+function saveReqs(){
+  localStorage.setItem("moku_reqs", JSON.stringify(pendingReqs));
+  localStorage.setItem("moku_sent", JSON.stringify(sentReqs));
+}
+async function sharedKeyFor(peerCode){
+  if (sharedKeys[peerCode]) return sharedKeys[peerCode];
+  const peer = peers[peerCode]; if (!peer) return null;
+  const priv = await crypto.subtle.importKey("jwk", me.privJwk,
+    { name: "ECDH", namedCurve: "P-256" }, false, ["deriveKey"]);
+  const pub = await crypto.subtle.importKey("jwk", peer.pubJwk,
+    { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const key = await crypto.subtle.deriveKey(
+    { name: "ECDH", public: pub }, priv,
+    { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  sharedKeys[peerCode] = key;
+  return key;
+}
+async function encryptFor(peerCode, obj){
+  const key = await sharedKeyFor(peerCode);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key,
+    new TextEncoder().encode(JSON.stringify(obj)));
+  return { iv: b64encode(iv), ct: b64encode(ct) };
+}
+async function decryptFrom(peerCode, ivB64, ctB64){
+  const key = await sharedKeyFor(peerCode);
+  const pt = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: b64decode(ivB64) }, key, b64decode(ctB64));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+// ---------- MQTT transport (free public relays, ciphertext only) ----------
+// MoKu connects to several free public MQTT relays at once and sends on all
+// of them, so if one relay is down the others still deliver. Relays only
+// ever see encrypted bytes and hashed topic names — never message content.
+class Relay {
+  constructor(url){
+    this.url = url; this.ws = null; this.connected = false;
+    this.pid = 1; this.acks = {}; this.buf = new Uint8Array(0);
+    this.retry = 2000; this.subs = new Set();
+  }
+  connect(){
+    try { this.ws = new WebSocket(this.url, "mqtt"); }
+    catch(e){ this.scheduleReconnect(); return; }
+    this.ws.binaryType = "arraybuffer";
+    this.ws.onopen = () => {
+      const cid = "moku-" + uid();
+      const willTopic = myTopic + "/presence";
+      const willPayload = JSON.stringify({ code: me.code, online: 0, ts: Date.now() });
+      // CONNECT: clean session, keepalive 50s, retained last-will = offline
+      const vh = [...mqttEncStr("MQTT"), 4, 0x26, 0, 50];
+      const payload = [...mqttEncStr(cid), ...mqttEncStr(willTopic),
+        ...mqttEncStr(willPayload)];
+      this.raw(mqttPacket(0x10, [...vh, ...payload]));
+    };
+    this.ws.onmessage = ev => {
+      const chunk = new Uint8Array(ev.data);
+      const merged = new Uint8Array(this.buf.length + chunk.length);
+      merged.set(this.buf); merged.set(chunk, this.buf.length);
+      this.buf = merged;
+      let p;
+      while ((p = mqttParse(this.buf)) !== null){
+        this.buf = this.buf.slice(p.total);
+        this.handle(p);
+      }
+    };
+    this.ws.onclose = () => {
+      const was = this.connected;
+      this.connected = false; this.subs.clear();
+      for (const k in this.acks){ this.acks[k](false); delete this.acks[k]; }
+      if (was) updateConnStatus();
+      this.scheduleReconnect();
+    };
+    this.ws.onerror = () => { try { this.ws.close(); } catch(e){} };
+  }
+  scheduleReconnect(){
+    setTimeout(() => this.connect(), this.retry);
+    this.retry = Math.min(this.retry * 1.6, 30000);
+  }
+  raw(bytes){ if (this.ws && this.ws.readyState === 1) this.ws.send(bytes); }
+  handle(p){
+    if (p.type === 2){ // CONNACK
+      if (p.body[1] !== 0){ try { this.ws.close(); } catch(e){} return; }
+      this.connected = true; this.retry = 2000;
+      this.subscribe(myTopic + "/in");
+      for (const code in peers) this.subscribePeerPresence(code);
+      this.publish(myTopic + "/presence",
+        JSON.stringify({ code: me.code, online: 1, ts: Date.now() }),
+        { retain: true });
+      updateConnStatus();
+      flushOutbox();
+      resendPendingRequests();
+    } else if (p.type === 3){ // PUBLISH
+      const m = mqttParsePublish(p.flags, p.body);
+      if (m.qos === 1) this.raw(mqttPacket(0x40, [m.pid >> 8, m.pid & 255]));
+      onRelayMessage(m.topic, new TextDecoder().decode(m.payload));
+    } else if (p.type === 4){ // PUBACK
+      const pid = (p.body[0] << 8) | p.body[1];
+      if (this.acks[pid]){ this.acks[pid](true); delete this.acks[pid]; }
+    } else if (p.type === 13){ /* PINGRESP */ }
+  }
+  async subscribePeerPresence(code){
+    if (!peerTopics[code]) peerTopics[code] = await topicFor(code);
+    this.subscribe(peerTopics[code] + "/presence");
+  }
+  subscribe(topic){
+    if (!this.connected || this.subs.has(topic)) return;
+    this.subs.add(topic);
+    const pid = this.nextPid();
+    this.raw(mqttPacket(0x82, [pid >> 8, pid & 255, ...mqttEncStr(topic), 1]));
+  }
+  nextPid(){ this.pid = (this.pid % 65000) + 1; return this.pid; }
+  publish(topic, payloadStr, opts = {}){
+    return new Promise(resolve => {
+      if (!this.connected){ resolve(false); return; }
+      const pid = this.nextPid();
+      const body = [...mqttEncStr(topic), pid >> 8, pid & 255,
+        ...new TextEncoder().encode(payloadStr)];
+      const type = 0x32 | (opts.retain ? 1 : 0); // QoS1
+      const timer = setTimeout(() => {
+        if (this.acks[pid]){ delete this.acks[pid]; resolve(false); }
+      }, 9000);
+      this.acks[pid] = ok => { clearTimeout(timer); resolve(ok); };
+      this.raw(mqttPacket(type, body));
+    });
+  }
+  ping(){ if (this.connected) this.raw(mqttPacket(0xC0, [])); }
+}
+const relays = BROKERS.map(u => new Relay(u));
+setInterval(() => relays.forEach(r => r.ping()), 40000);
+const anyConnected = () => relays.some(r => r.connected);
+async function publishAll(topic, payloadStr){
+  const results = await Promise.all(
+    relays.filter(r => r.connected).map(r => r.publish(topic, payloadStr)));
+  return results.some(Boolean);
+}
+function updateConnStatus(){
+  const n = relays.filter(r => r.connected).length;
+  $("connStatus").textContent = n
+    ? "🟢 Connected privately · end-to-end encrypted"
+    : "🟡 Connecting… check internet";
+}
+
+// ---------- envelope send / receive ----------
+const seenEnvelopes = new Set();
+async function sendEnvelope(peerCode, envelope, queueIfOffline = true){
+  if (!peerTopics[peerCode]) peerTopics[peerCode] = await topicFor(peerCode);
+  const topic = peerTopics[peerCode] + "/in";
+  const payload = JSON.stringify(envelope);
+  const peerOnline = presence[peerCode];
+  if (anyConnected() && peerOnline !== false){
+    const ok = await publishAll(topic, payload);
+    if (ok) return true;
+  }
+  if (queueIfOffline){
+    await dbPut("outbox", { id: envelope.mid, peer: peerCode, envelope, ts: Date.now() });
+  }
+  return false;
+}
+async function sendEncrypted(peerCode, obj, queueIfOffline = true){
+  const enc = await encryptFor(peerCode, obj);
+  return sendEnvelope(peerCode,
+    { t: "msg", mid: uid(), msgId: obj.id, from: me.code, iv: enc.iv, ct: enc.ct },
+    queueIfOffline);
+}
+let flushing = false;
+async function flushOutbox(){
+  if (flushing || !anyConnected()) return;
+  flushing = true;
+  try {
+    const items = (await dbAll("outbox")).sort((a, b) => a.ts - b.ts);
+    for (const item of items){
+      if (presence[item.peer] === false) continue; // wait until they are online
+      if (!peerTopics[item.peer]) peerTopics[item.peer] = await topicFor(item.peer);
+      const ok = await publishAll(peerTopics[item.peer] + "/in",
+        JSON.stringify(item.envelope));
+      if (ok){
+        await dbDel("outbox", item.id);
+        await markMessageStatus(item.envelope.msgId, "sent");
+      }
+    }
+  } finally { flushing = false; }
+}
+async function onRelayMessage(topic, payloadStr){
+  let data; try { data = JSON.parse(payloadStr); } catch(e){ return; }
+  if (topic.endsWith("/presence")){
+    if (data.code && data.code !== me.code){
+      const was = presence[data.code];
+      presence[data.code] = !!data.online;
+      if (presence[data.code] && !was) flushOutbox();
+      refreshPresenceUI(data.code);
+    }
+    return;
+  }
+  if (!data.mid || seenEnvelopes.has(data.mid)) return;
+  seenEnvelopes.add(data.mid);
+  if (seenEnvelopes.size > 4000) seenEnvelopes.clear();
+  if (data.from === me.code) return;
+  if (data.t === "req") return onChatRequest(data);
+  if (data.t === "accept") return onChatAccept(data);
+  if (data.t === "msg"){
+    if (!peers[data.from]) return; // only paired people can message
+    let obj;
+    try { obj = await decryptFrom(data.from, data.iv, data.ct); }
+    catch(e){ return; }
+    return onIncomingMessage(data.from, obj);
+  }
+}
+
+// ---------- pairing ----------
+async function sendChatRequest(peerCode){
+  sentReqs[peerCode] = Date.now(); saveReqs();
+  await sendEnvelope(peerCode, {
+    t: "req", mid: uid(), from: me.code, name: me.name, pub: me.pubJwk, ts: Date.now()
+  }, false);
+}
+async function resendPendingRequests(){
+  // Requests are not stored anywhere, so re-send while waiting for accept.
+  for (const code in sentReqs){
+    if (!peers[code]) sendChatRequest(code).catch(() => {});
+  }
+}
+async function onChatRequest(data){
+  if (!data.from || !data.pub) return;
+  const realCode = await codeFromPubJwk(data.pub);
+  if (realCode !== data.from) return; // impersonation attempt
+  if (peers[data.from]){ // already paired: re-send accept so they can connect
+    await sendEnvelope(data.from, {
+      t: "accept", mid: uid(), from: me.code, name: me.name, pub: me.pubJwk
+    }, false);
+    return;
+  }
+  pendingReqs[data.from] = { code: data.from, name: data.name || "Someone",
+    pubJwk: data.pub, ts: Date.now() };
+  saveReqs(); renderRequests();
+  notify("MoKu chat request", (data.name || "Someone") + " wants to chat with you");
+}
+async function acceptRequest(code){
+  const req = pendingReqs[code]; if (!req) return;
+  peers[code] = { code, name: req.name, pubJwk: req.pubJwk,
+    addedAt: Date.now(), unread: 0 };
+  delete pendingReqs[code]; delete sentReqs[code];
+  savePeers(); saveReqs();
+  peerTopics[code] = await topicFor(code);
+  relays.forEach(r => r.subscribePeerPresence(code));
+  await sendEnvelope(code, {
+    t: "accept", mid: uid(), from: me.code, name: me.name, pub: me.pubJwk
+  }, false);
+  renderRequests(); renderChatList();
+  toast("Chat opened with " + req.name + " 🎉");
+  openChat(code);
+}
+async function onChatAccept(data){
+  if (!data.from || !data.pub) return;
+  const realCode = await codeFromPubJwk(data.pub);
+  if (realCode !== data.from) return;
+  if (!sentReqs[data.from] && !peers[data.from]) return; // we never asked them
+  const isNew = !peers[data.from];
+  peers[data.from] = { code: data.from, name: data.name || "Friend",
+    pubJwk: data.pub, addedAt: Date.now(),
+    unread: (peers[data.from] || {}).unread || 0 };
+  delete sentReqs[data.from]; delete pendingReqs[data.from];
+  savePeers(); saveReqs();
+  peerTopics[data.from] = await topicFor(data.from);
+  relays.forEach(r => r.subscribePeerPresence(data.from));
+  renderRequests(); renderChatList();
+  if (isNew) toast((data.name || "Your friend") + " accepted — chat is open 🎉");
+  flushOutbox();
+}
+function notify(title, body){
+  if (Native && Native.notify) Native.notify(title, body);
+}
+
+// ---------- messaging ----------
+let currentChat = null;
+let lastMessages = {}; // peerCode -> last message summary
+async function storeMessage(m){ await dbPut("messages", m); }
+async function markMessageStatus(msgId, status){
+  if (!msgId) return;
+  const m = await dbGet("messages", msgId);
+  if (!m || m.status === "seen") return;
+  m.status = status; await dbPut("messages", m);
+  const el = document.querySelector(`[data-tick="${msgId}"]`);
+  if (el) el.innerHTML = tickHtml(m);
+}
+function tickHtml(m){
+  if (m.dir !== "me") return "";
+  if (m.status === "seen") return `<span class="tick" style="color:#7df0ff">✓✓</span>`;
+  if (m.status === "delivered") return `<span class="tick">✓✓</span>`;
+  if (m.status === "sent") return `<span class="tick">✓</span>`;
+  return `<span class="tick">🕐</span>`;
+}
+async function queueOrSend(peerCode, obj){
+  const enc = await encryptFor(peerCode, obj);
+  const envelope = { t: "msg", mid: uid(), msgId: obj.id, from: me.code,
+    iv: enc.iv, ct: enc.ct };
+  const sent = await sendEnvelope(peerCode, envelope, true);
+  await markMessageStatus(obj.id, sent ? "sent" : "queued");
+  return sent;
+}
+async function sendText(peerCode, text){
+  const m = { id: uid(), peer: peerCode, dir: "me", kind: "text",
+    text, ts: Date.now(), status: "queued" };
+  await storeMessage(m); appendBubble(m); scrollMsgs();
+  updateLastMessage(m);
+  queueOrSend(peerCode, { id: m.id, kind: "text", text, ts: m.ts });
+}
+async function sendSticker(peerCode, emoji){
+  const m = { id: uid(), peer: peerCode, dir: "me", kind: "sticker",
+    text: emoji, ts: Date.now(), status: "queued" };
+  await storeMessage(m); appendBubble(m); scrollMsgs();
+  updateLastMessage(m);
+  queueOrSend(peerCode, { id: m.id, kind: "sticker", text: emoji, ts: m.ts });
+}
+async function sendMedia(peerCode, blob, kind, name){
+  if (blob.size > MAX_FILE_BYTES){
+    toast("File too big — max " + fmtSize(MAX_FILE_BYTES) + " in MoKu");
+    return;
+  }
+  const dataUrl = await blobToDataUrl(blob);
+  const m = { id: uid(), peer: peerCode, dir: "me", kind, name: name || "",
+    mime: blob.type, size: blob.size, ts: Date.now(), status: "queued",
+    progress: 0 };
+  await dbPut("media", { id: m.id, dataUrl });
+  await storeMessage(m); appendBubble(m); scrollMsgs();
+  updateLastMessage(m);
+  const base64 = dataUrl.split(",")[1] || "";
+  const parts = splitChunks(base64, CHUNK_CHARS);
+  for (let i = 0; i < parts.length; i++){
+    await queueOrSend(peerCode, {
+      id: m.id, kind: "filechunk", fileKind: kind, name: m.name,
+      mime: m.mime, size: m.size, idx: i, total: parts.length,
+      data: parts[i], ts: m.ts
+    });
+    m.progress = Math.round(((i + 1) / parts.length) * 100);
+    setBubbleProgress(m.id, m.progress);
+  }
+  m.progress = 100; delete m.progress;
+  await storeMessage(m); setBubbleProgress(m.id, 100);
+}
+function blobToDataUrl(blob){
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result); r.onerror = rej;
+    r.readAsDataURL(blob);
+  });
+}
+async function onIncomingMessage(peerCode, obj){
+  if (obj.kind === "typing"){ showTyping(peerCode); return; }
+  if (obj.kind === "delivered"){ markMessageStatus(obj.refId, "delivered"); return; }
+  if (obj.kind === "seen"){ markMessageStatus(obj.refId, "seen"); return; }
+  if (obj.kind === "filechunk") return onFileChunk(peerCode, obj);
+  const m = { id: obj.id, peer: peerCode, dir: "peer", kind: obj.kind,
+    text: obj.text || "", ts: obj.ts || Date.now(), status: "received" };
+  if (await dbGet("messages", m.id)) return; // duplicate via another relay
+  await storeMessage(m);
+  afterIncoming(peerCode, m);
+}
+async function onFileChunk(peerCode, obj){
+  const key = obj.id + ":" + obj.idx;
+  if (await dbGet("chunks", key)) return;
+  await dbPut("chunks", { id: key, fileId: obj.id, idx: obj.idx, data: obj.data });
+  let m = await dbGet("messages", obj.id);
+  if (!m){
+    m = { id: obj.id, peer: peerCode, dir: "peer", kind: obj.fileKind,
+      name: obj.name || "", mime: obj.mime, size: obj.size,
+      ts: obj.ts || Date.now(), status: "receiving", progress: 0 };
+    await storeMessage(m);
+    if (currentChat === peerCode){ appendBubble(m); scrollMsgs(); }
+    updateLastMessage(m);
+  }
+  const all = (await dbAll("chunks")).filter(c => c.fileId === obj.id);
+  m.progress = Math.round((all.length / obj.total) * 100);
+  if (all.length < obj.total){
+    await storeMessage(m); setBubbleProgress(m.id, m.progress);
+    return;
+  }
+  all.sort((a, b) => a.idx - b.idx);
+  const base64 = all.map(c => c.data).join("");
+  await dbPut("media", { id: m.id,
+    dataUrl: "data:" + (m.mime || "application/octet-stream") + ";base64," + base64 });
+  for (const c of all) await dbDel("chunks", c.id);
+  m.status = "received"; delete m.progress;
+  await storeMessage(m);
+  if (currentChat === peerCode) await rerenderBubble(m);
+  afterIncoming(peerCode, m, true);
+}
+function afterIncoming(peerCode, m, alreadyShown = false){
+  sendEncrypted(peerCode, { kind: "delivered", refId: m.id }, false)
+    .catch(() => {});
+  if (currentChat === peerCode){
+    if (!alreadyShown){ appendBubble(m); scrollMsgs(); }
+    sendEncrypted(peerCode, { kind: "seen", refId: m.id }, false).catch(() => {});
+  } else {
+    peers[peerCode].unread = (peers[peerCode].unread || 0) + 1;
+    savePeers();
+    notify(peers[peerCode].name, previewText(m));
+  }
+  updateLastMessage(m);
+  renderChatList();
+}
+function previewText(m){
+  switch (m.kind){
+    case "text": return m.text;
+    case "sticker": return m.text + " Sticker";
+    case "image": return "🖼️ Photo";
+    case "video": return "🎬 Video";
+    case "gif": return "🎞️ GIF";
+    case "audio": return "🎵 Audio";
+    case "voice": return "🎤 Voice message";
+    case "file": return "📁 " + (m.name || "File");
+    default: return "Message";
+  }
+}
+function updateLastMessage(m){
+  const cur = lastMessages[m.peer];
+  if (!cur || m.ts >= cur.ts) lastMessages[m.peer] = m;
+}
+async function loadLastMessages(){
+  const all = await dbAll("messages");
+  lastMessages = {};
+  for (const m of all) updateLastMessage(m);
+}
+
+// ---------- UI ----------
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  $(id).classList.add("active");
+}
+function renderRequests(){
+  const box = $("requestsBox");
+  const reqs = Object.values(pendingReqs);
+  box.innerHTML = reqs.map(r => `
+    <div class="card reqcard">
+      <h2>💬 Chat request</h2>
+      <p><b style="color:var(--text)">${esc(r.name)}</b> (${esc(r.code)}) wants to chat with you privately.</p>
+      <div class="row mt">
+        <button class="btn ghost" onclick="rejectRequest('${r.code}')">Reject</button>
+        <button class="btn mint" onclick="acceptRequest('${r.code}')">Accept ✓</button>
+      </div>
+    </div>`).join("");
+}
+function rejectRequest(code){
+  delete pendingReqs[code]; saveReqs(); renderRequests();
+}
+function renderChatList(){
+  const list = $("chatList");
+  const codes = Object.keys(peers);
+  if (!codes.length){
+    list.innerHTML = `<div class="empty"><span class="big">🔐</span>
+      No chats yet.<br>Share your code above, or enter someone's code to start your private chat.</div>`;
+    return;
+  }
+  codes.sort((a, b) =>
+    ((lastMessages[b] || {}).ts || peers[b].addedAt) -
+    ((lastMessages[a] || {}).ts || peers[a].addedAt));
+  list.innerHTML = codes.map(code => {
+    const p = peers[code], last = lastMessages[code];
+    const waiting = sentReqs[code] && !last;
+    return `<div class="chatitem" onclick="openChat('${code}')">
+      <div class="avatarWrap"><div class="avatar">${esc((p.name || "?")[0].toUpperCase())}</div>
+      <div class="presenceDot ${presence[code] ? "on" : ""}" data-presence="${code}"></div></div>
+      <div style="min-width:0">
+        <div class="nm">${esc(p.name)}</div>
+        <div class="last">${waiting ? "Request sent — waiting for accept…"
+          : last ? esc((last.dir === "me" ? "You: " : "") + previewText(last))
+          : "Say hello 👋"}</div>
+      </div>
+      <div class="when">${last ? fmtTime(last.ts) : ""}
+        ${p.unread ? `<br><span class="badge">${p.unread}</span>` : ""}</div>
+    </div>`;
+  }).join("");
+}
+function refreshPresenceUI(code){
+  document.querySelectorAll(`[data-presence="${code}"]`).forEach(el =>
+    el.classList.toggle("on", !!presence[code]));
+  if (currentChat === code) updateChatHeadStatus();
+}
+function updateChatHeadStatus(){
+  const on = presence[currentChat];
+  $("chatPresence").classList.toggle("on", !!on);
+  const st = $("chatStatus");
+  st.textContent = on ? "online · encrypted 🔒"
+    : "offline — messages will send when they come online";
+  st.classList.toggle("on", !!on);
+}
+async function openChat(code){
+  currentChat = code;
+  const p = peers[code];
+  p.unread = 0; savePeers(); renderChatList();
+  $("chatName").textContent = p.name;
+  $("chatAvatar").textContent = (p.name || "?")[0].toUpperCase();
+  updateChatHeadStatus();
+  showScreen("chatScreen");
+  await renderMessages(code);
+  // mark peer messages as seen
+  const msgs = (await dbAll("messages")).filter(m => m.peer === code && m.dir === "peer");
+  const last = msgs.sort((a, b) => b.ts - a.ts)[0];
+  if (last) sendEncrypted(code, { kind: "seen", refId: last.id }, false).catch(() => {});
+}
+async function renderMessages(code){
+  const box = $("msgs"); box.innerHTML = "";
+  const msgs = (await dbAll("messages"))
+    .filter(m => m.peer === code).sort((a, b) => a.ts - b.ts);
+  let lastDay = "";
+  for (const m of msgs){
+    const day = fmtDay(m.ts);
+    if (day !== lastDay){
+      lastDay = day;
+      box.insertAdjacentHTML("beforeend", `<div class="daysep">${day}</div>`);
+    }
+    await appendBubble(m);
+  }
+  if (!msgs.length)
+    box.innerHTML = `<div class="empty"><span class="big">🔒</span>
+      This chat is end-to-end encrypted.<br>Only you and ${esc(peers[code].name)} can read it.</div>`;
+  scrollMsgs(true);
+}
+async function bubbleHtml(m){
+  const meta = `<div class="meta">${fmtTime(m.ts)}<span data-tick="${m.id}">${tickHtml(m)}</span></div>`;
+  const prog = m.progress !== undefined && m.progress < 100
+    ? `<div class="prog" data-prog="${m.id}"><i style="width:${m.progress}%"></i></div>` : "";
+  let inner = "";
+  if (m.kind === "text") inner = esc(m.text).replace(/\n/g, "<br>");
+  else if (m.kind === "sticker")
+    return `<div class="bub stickerBub ${m.dir}" data-bub="${m.id}">
+      <div class="stickerBig">${esc(m.text)}</div>${meta}</div>`;
+  else {
+    const media = await dbGet("media", m.id);
+    const url = media ? media.dataUrl : "";
+    if (!url && m.status === "receiving")
+      inner = `<div class="filebox"><span class="fi">⬇️</span><div>
+        Receiving ${esc(m.kind)}…<br><span class="small">${fmtSize(m.size || 0)}</span></div></div>`;
+    else if (m.kind === "image" || m.kind === "gif" || m.kind === "stickerimg")
+      inner = `<img src="${url}" onclick="viewMedia('${m.id}')">`;
+    else if (m.kind === "video")
+      inner = `<video src="${url}" controls playsinline preload="metadata"></video>`;
+    else if (m.kind === "audio" || m.kind === "voice")
+      inner = `<div>${m.kind === "voice" ? "🎤 Voice" : "🎵 " + esc(m.name || "Audio")}</div>
+        <audio src="${url}" controls preload="metadata"></audio>`;
+    else
+      inner = `<div class="filebox"><span class="fi">📁</span><div>
+        <b>${esc(m.name || "File")}</b><br><span class="small">${fmtSize(m.size || 0)}</span><br>
+        <a href="${url}" download="${esc(m.name || "file")}" style="color:#9d7bff">Save file</a></div></div>`;
+  }
+  return `<div class="bub ${m.dir}" data-bub="${m.id}">${inner}${prog}${meta}</div>`;
+}
+async function appendBubble(m){
+  if (currentChat !== m.peer) return;
+  const empty = $("msgs").querySelector(".empty");
+  if (empty) empty.remove();
+  if (document.querySelector(`[data-bub="${m.id}"]`)) return;
+  $("msgs").insertAdjacentHTML("beforeend", await bubbleHtml(m));
+}
+async function rerenderBubble(m){
+  const el = document.querySelector(`[data-bub="${m.id}"]`);
+  if (!el){ await appendBubble(m); return; }
+  const tmp = document.createElement("div");
+  tmp.innerHTML = await bubbleHtml(m);
+  el.replaceWith(tmp.firstElementChild);
+}
+function setBubbleProgress(id, pct){
+  const bar = document.querySelector(`[data-prog="${id}"] i`);
+  if (bar) bar.style.width = pct + "%";
+  if (pct >= 100){
+    const wrap = document.querySelector(`[data-prog="${id}"]`);
+    if (wrap) wrap.remove();
+  }
+}
+function scrollMsgs(force){
+  const box = $("msgs");
+  const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 260;
+  if (force || nearBottom) requestAnimationFrame(() => box.scrollTop = box.scrollHeight);
+}
+let typingTimer = null;
+function showTyping(peerCode){
+  if (currentChat !== peerCode) return;
+  let el = $("typingBubble");
+  if (!el){
+    $("msgs").insertAdjacentHTML("beforeend",
+      `<div class="typing" id="typingBubble"><i></i><i></i><i></i></div>`);
+    el = $("typingBubble");
+  }
+  el.classList.add("show"); scrollMsgs();
+  clearTimeout(typingTimer);
+  typingTimer = setTimeout(() => el.classList.remove("show"), 3500);
+}
+async function viewMedia(id){
+  const media = await dbGet("media", id);
+  if (!media) return;
+  $("viewerBody").innerHTML = `<img src="${media.dataUrl}">`;
+  $("viewer").classList.add("show");
+}
+function showModal(html){
+  $("modalBox").innerHTML = html;
+  $("modal").classList.add("show");
+}
+function closeModal(){ $("modal").classList.remove("show"); }
+$("modal").addEventListener("click", e => { if (e.target === $("modal")) closeModal(); });
+$("viewerX").onclick = () => { $("viewer").classList.remove("show"); $("viewerBody").innerHTML = ""; };
+
+// ---------- composer ----------
+const msgInput = $("msgInput");
+msgInput.addEventListener("input", () => {
+  msgInput.style.height = "auto";
+  msgInput.style.height = Math.min(msgInput.scrollHeight, 120) + "px";
+  const has = msgInput.value.trim().length > 0;
+  $("sendBtn").style.display = has ? "flex" : "none";
+  $("micBtn").style.display = has ? "none" : "flex";
+  if (currentChat && has)
+    sendEncrypted(currentChat, { kind: "typing" }, false).catch(() => {});
+});
+$("sendBtn").onclick = () => {
+  const text = msgInput.value.trim();
+  if (!text || !currentChat) return;
+  msgInput.value = ""; msgInput.dispatchEvent(new Event("input"));
+  sendText(currentChat, text);
+};
+msgInput.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); $("sendBtn").click(); }
+});
+$("attachBtn").onclick = () => {
+  $("stickerPanel").classList.remove("show");
+  $("attachMenu").classList.toggle("show");
+};
+$("stickerBtn").onclick = () => {
+  $("attachMenu").classList.remove("show");
+  $("stickerPanel").classList.toggle("show");
+};
+const STICKERS = ["😀","😂","🥰","😍","😘","😎","🤩","🥳","😭","😱","🤔","🙄",
+  "😴","🤯","🥺","😇","🤗","🫡","💀","👻","❤️","💔","🔥","✨","🎉","👍",
+  "👎","🙏","👏","💪","🤝","👋","🫶","💯","⭐","🌙","☀️","🌈","🍕","☕",
+  "🐶","🐱","🦁","🐼","🦋","🌸","🚀","⚡","💎","🎁","🏆","⚽"];
+$("stickerGrid").innerHTML = STICKERS.map(s =>
+  `<button onclick="pickSticker('${s}')">${s}</button>`).join("");
+function pickSticker(s){
+  if (!currentChat) return;
+  $("stickerPanel").classList.remove("show");
+  sendSticker(currentChat, s);
+}
+// ---------- file attach ----------
+let attachKind = "file";
+document.querySelectorAll("[data-att]").forEach(el => {
+  el.onclick = () => {
+    const kind = el.dataset.att;
+    $("attachMenu").classList.remove("show");
+    if (kind === "close") return;
+    attachKind = kind;
+    const picker = $("filePicker");
+    picker.removeAttribute("capture");
+    if (kind === "photo") picker.accept = "image/*";
+    else if (kind === "camera"){ picker.accept = "image/*"; picker.setAttribute("capture", "environment"); }
+    else if (kind === "video") picker.accept = "video/*";
+    else if (kind === "gif") picker.accept = "image/gif";
+    else if (kind === "audio") picker.accept = "audio/*";
+    else if (kind === "stickerimg") picker.accept = "image/*";
+    else picker.accept = "*/*";
+    picker.value = "";
+    picker.click();
+  };
+});
+$("filePicker").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file || !currentChat) return;
+  let blob = file, kind = attachKind;
+  if (kind === "photo" || kind === "camera"){
+    kind = "image";
+    if (file.type !== "image/gif") blob = await compressImage(file);
+  }
+  if (kind === "stickerimg") kind = "stickerimg";
+  if (file.size > 10 * 1048576 && kind === "video")
+    toast("Big video — sending will take time, keep both phones online");
+  sendMedia(currentChat, blob, kind, file.name);
+});
+function compressImage(file){
+  return new Promise(resolve => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const max = 1600;
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      if (scale === 1 && file.size < 900000){ resolve(file); return; }
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => resolve(b || file), "image/jpeg", 0.82);
+    };
+    img.onerror = () => resolve(file);
+    img.src = url;
+  });
+}
+// ---------- voice recording ----------
+let recorder = null, recChunks = [], recStart = 0, recTimerInt = null, recCancelled = false;
+$("micBtn").onclick = async () => {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"]
+      .find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
+    recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+    recChunks = []; recCancelled = false;
+    recorder.ondataavailable = e => { if (e.data.size) recChunks.push(e.data); };
+    recorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      clearInterval(recTimerInt);
+      $("recBar").classList.remove("show");
+      $("composerBar").style.display = "flex";
+      if (recCancelled || !currentChat) return;
+      const blob = new Blob(recChunks,
+        { type: recorder.mimeType || "audio/webm" });
+      if (blob.size > 800) sendMedia(currentChat, blob, "voice", "Voice message");
+    };
+    recorder.start();
+    recStart = Date.now();
+    $("composerBar").style.display = "none";
+    $("recBar").classList.add("show");
+    recTimerInt = setInterval(() => {
+      const s = Math.floor((Date.now() - recStart) / 1000);
+      $("recTime").textContent = Math.floor(s / 60) + ":" +
+        String(s % 60).padStart(2, "0");
+    }, 300);
+  } catch(e){ toast("Microphone permission needed for voice messages"); }
+};
+$("recCancel").onclick = () => { recCancelled = true; if (recorder) recorder.stop(); };
+$("recSend").onclick = () => { if (recorder) recorder.stop(); };
+
+// ---------- home actions ----------
+$("copyCodeBtn").onclick = async () => {
+  try { await navigator.clipboard.writeText(me.code); toast("Code copied 📋"); }
+  catch(e){ toast(me.code); }
+};
+$("shareCodeBtn").onclick = () => {
+  const text = "Chat with me privately on MoKu 🔐 My code: " + me.code +
+    "\nInstall MoKu, enter this code, and our private chat opens.";
+  if (Native && Native.shareText) Native.shareText(text);
+  else if (navigator.share) navigator.share({ text }).catch(() => {});
+  else { navigator.clipboard.writeText(text).catch(() => {}); toast("Share text copied"); }
+};
+$("addPeerBtn").onclick = async () => {
+  const code = normalizeCode($("peerCodeInput").value);
+  const status = $("addPeerStatus");
+  if (!code){ status.textContent = "⚠️ Enter a valid 16-character MoKu code"; return; }
+  if (code === me.code){ status.textContent = "⚠️ That is your own code"; return; }
+  if (peers[code]){ openChat(code); return; }
+  if (!anyConnected()){ status.textContent = "⚠️ No internet connection yet — wait a few seconds"; return; }
+  $("addPeerBtn").disabled = true;
+  status.textContent = "Sending request…";
+  await sendChatRequest(code);
+  // remember them so the chat appears once accepted
+  status.textContent = "✅ Request sent. Chat opens when they accept. Keep MoKu open.";
+  $("peerCodeInput").value = "";
+  $("addPeerBtn").disabled = false;
+};
+$("backBtn").onclick = () => {
+  currentChat = null; showScreen("homeScreen"); renderChatList();
+};
+$("chatMenuBtn").onclick = () => {
+  const p = peers[currentChat];
+  showModal(`<h3>${esc(p.name)}</h3>
+    <p>MoKu code: <b style="color:var(--text)">${esc(p.code)}</b><br>
+    This chat is end-to-end encrypted. Messages exist only on your two phones.</p>
+    <div class="row">
+      <button class="btn ghost" onclick="closeModal()">Close</button>
+      <button class="btn danger" onclick="deleteChat('${p.code}')">Delete chat</button>
+    </div>`);
+};
+async function deleteChat(code){
+  closeModal();
+  const msgs = (await dbAll("messages")).filter(m => m.peer === code);
+  for (const m of msgs){ await dbDel("messages", m.id); await dbDel("media", m.id); }
+  delete peers[code]; delete lastMessages[code]; delete sharedKeys[code];
+  savePeers();
+  currentChat = null; showScreen("homeScreen"); renderChatList();
+  toast("Chat deleted from this phone");
+}
+$("settingsBtn").onclick = () => {
+  $("myNameInput").value = me.name;
+  $("versionLabel").textContent = "MoKu version " + BUNDLE_VERSION;
+  $("pinStatus").textContent = localStorage.getItem("moku_pin") ? "On" : "Off";
+  $("secureSwitch").classList.toggle("on",
+    localStorage.getItem("moku_secure") === "1");
+  showScreen("settingsScreen");
+};
+$("settingsBack").onclick = () => showScreen("homeScreen");
+$("saveNameBtn").onclick = () => {
+  const name = $("myNameInput").value.trim();
+  if (!name){ toast("Enter your name"); return; }
+  me.name = name;
+  localStorage.setItem("moku_me", JSON.stringify(me));
+  toast("Name saved ✓");
+};
+$("secureRow").onclick = () => {
+  const on = localStorage.getItem("moku_secure") !== "1";
+  localStorage.setItem("moku_secure", on ? "1" : "0");
+  $("secureSwitch").classList.toggle("on", on);
+  if (Native && Native.setSecure) Native.setSecure(on);
+  toast(on ? "Screenshots blocked 🛡️" : "Screenshots allowed");
+};
+$("aboutRow").onclick = () => showModal(`<h3>🔐 How MoKu stays private</h3>
+  <p>• No account, no phone number, no database.<br>
+  • Your code is made from a secret key that never leaves your phone.<br>
+  • Every message, photo, video and voice note is end-to-end encrypted —
+    only the two phones in the chat can read it.<br>
+  • Messages travel through free public relays as unreadable encrypted bytes
+    and are not stored anywhere. If a phone is offline, the message waits
+    on the sender's phone and sends when both are online.<br>
+  • Chat history lives only inside this app on your phone.</p>
+  <button class="btn" onclick="closeModal()">Got it</button>`);
+
+// ---------- app lock PIN ----------
+let pinEntry = "", pinMode = "unlock", pinFirst = "";
+$("pinRow").onclick = () => {
+  if (localStorage.getItem("moku_pin")){
+    showModal(`<h3>🔑 App lock PIN</h3><p>PIN is on. Turn it off?</p>
+      <div class="row"><button class="btn ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn danger" onclick="localStorage.removeItem('moku_pin');closeModal();$('pinStatus').textContent='Off';toast('PIN off')">Turn off</button></div>`);
+  } else {
+    pinMode = "set"; pinEntry = ""; pinFirst = "";
+    renderPinDots(); showScreen("lockScreen");
+    toast("Set a 4-digit PIN");
+  }
+};
+function renderPinDots(){
+  [...$("pinDots").children].forEach((d, i) =>
+    d.classList.toggle("f", i < pinEntry.length));
+}
+$("pinPad").innerHTML = [1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(n =>
+  n === "" ? "<span></span>" : `<button data-pin="${n}">${n}</button>`).join("");
+$("pinPad").addEventListener("click", async e => {
+  const v = e.target.dataset && e.target.dataset.pin;
+  if (v === undefined) return;
+  if (v === "⌫") pinEntry = pinEntry.slice(0, -1);
+  else if (pinEntry.length < 4) pinEntry += v;
+  renderPinDots();
+  if (pinEntry.length !== 4) return;
+  if (pinMode === "set"){
+    if (!pinFirst){ pinFirst = pinEntry; pinEntry = ""; renderPinDots();
+      toast("Enter the PIN again to confirm"); return; }
+    if (pinEntry === pinFirst){
+      localStorage.setItem("moku_pin", await sha256Hex("moku-pin:" + pinEntry));
+      pinEntry = ""; pinMode = "unlock";
+      showScreen("settingsScreen");
+      $("pinStatus").textContent = "On";
+      toast("App lock PIN set 🔑");
+    } else {
+      pinEntry = ""; pinFirst = ""; renderPinDots();
+      toast("PINs did not match — try again");
+    }
+    return;
+  }
+  const hash = await sha256Hex("moku-pin:" + pinEntry);
+  pinEntry = ""; renderPinDots();
+  if (hash === localStorage.getItem("moku_pin")) showScreen("homeScreen");
+  else toast("Wrong PIN");
+});
+
+// ---------- in-app auto update (like Shaalix) ----------
+let pendingUpdate = null;
+async function checkForUpdate(manual){
+  try {
+    const res = await fetch(UPDATE_BASE + "version.json?t=" + Date.now(),
+      { cache: "no-store" });
+    if (!res.ok) throw new Error("http " + res.status);
+    const info = await res.json();
+    if (compareVersion(info.version, BUNDLE_VERSION) > 0){
+      pendingUpdate = info;
+      $("updateNotes").textContent =
+        "Version " + info.version + (info.notes ? " — " + info.notes : "");
+      $("updateBanner").classList.add("show");
+      $("updateStatus").textContent = "Version " + info.version + " available — tap Update on home screen";
+      if (manual) toast("New version " + info.version + " available ⬆️");
+      return true;
+    }
+    if (manual){
+      $("updateStatus").textContent = "You are on the latest version (" + BUNDLE_VERSION + ")";
+      toast("MoKu is up to date ✓");
+    }
+    return false;
+  } catch(e){
+    if (manual) toast("Could not check for updates — check internet");
+    return false;
+  }
+}
+$("checkUpdateRow").onclick = () => checkForUpdate(true);
+$("updateNowBtn").onclick = async () => {
+  if (!pendingUpdate) return;
+  const btn = $("updateNowBtn");
+  btn.disabled = true; btn.textContent = "Updating…";
+  try {
+    const url = pendingUpdate.bundleUrl || (UPDATE_BASE + "bundle.html");
+    const res = await fetch(url + "?t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) throw new Error("download failed");
+    const html = await res.text();
+    if (pendingUpdate.sha256){
+      const hash = await sha256Hex(html);
+      if (hash !== pendingUpdate.sha256)
+        throw new Error("update verification failed");
+    }
+    if (Native && Native.saveBundle){
+      const ok = Native.saveBundle(html, pendingUpdate.version);
+      if (!ok) throw new Error("could not save update");
+      toast("Updated to " + pendingUpdate.version + " 🎉");
+      setTimeout(() => Native.reloadApp(), 600);
+    } else {
+      toast("Update ready — reopen MoKu to apply");
+      btn.textContent = "Update";
+    }
+  } catch(e){
+    btn.disabled = false; btn.textContent = "Retry update";
+    toast("Update failed: " + e.message);
+  }
+};
+
+// ---------- first-run setup ----------
+function askName(){
+  showModal(`<h3>👋 Welcome to MoKu</h3>
+    <p>Private chat for two phones. No account, no phone number, no database.
+    What name should the other person see?</p>
+    <input type="text" id="firstName" maxlength="30" placeholder="Your name">
+    <div class="mt"><button class="btn mint" id="firstNameBtn">Start MoKu 🔐</button></div>`);
+  $("firstNameBtn").onclick = async () => {
+    const name = $("firstName").value.trim() || "Friend";
+    await createIdentity(name);
+    closeModal();
+    startApp();
+  };
+  setTimeout(() => $("firstName").focus(), 300);
+}
+
+// ---------- init ----------
+async function startApp(){
+  $("myCode").textContent = me.code;
+  myTopic = await topicFor(me.code);
+  for (const code in peers) peerTopics[code] = await topicFor(code);
+  await loadLastMessages();
+  renderRequests(); renderChatList(); updateConnStatus();
+  if (localStorage.getItem("moku_secure") === "1" && Native && Native.setSecure)
+    Native.setSecure(true);
+  relays.forEach((r, i) => setTimeout(() => r.connect(), i * 700));
+  setTimeout(() => checkForUpdate(false), 2500);
+  setInterval(() => { flushOutbox(); resendPendingRequests(); }, 25000);
+  if (localStorage.getItem("moku_pin")){
+    pinMode = "unlock"; pinEntry = ""; renderPinDots();
+    showScreen("lockScreen");
+  } else showScreen("homeScreen");
+}
+window.__mokuBack = function(){
+  if ($("viewer").classList.contains("show")){
+    $("viewer").classList.remove("show"); return true;
+  }
+  if ($("modal").classList.contains("show")){ closeModal(); return true; }
+  if ($("chatScreen").classList.contains("active")){
+    currentChat = null; showScreen("homeScreen"); renderChatList(); return true;
+  }
+  if ($("settingsScreen").classList.contains("active")){
+    showScreen("homeScreen"); return true;
+  }
+  return false;
+};
+(async function init(){
+  await openDB();
+  peers = JSON.parse(localStorage.getItem("moku_peers") || "{}");
+  pendingReqs = JSON.parse(localStorage.getItem("moku_reqs") || "{}");
+  sentReqs = JSON.parse(localStorage.getItem("moku_sent") || "{}");
+  const saved = localStorage.getItem("moku_me");
+  if (saved){ me = JSON.parse(saved); startApp(); }
+  else { showScreen("homeScreen"); askName(); }
+})();
+</script>
+</body>
+</html>

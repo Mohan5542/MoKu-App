@@ -1,0 +1,306 @@
+package in.brandique.moku;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+
+
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * MoKu native shell.
+ *
+ * The whole app UI/logic lives in a single HTML bundle. The bundle that
+ * ships inside the APK is the fallback; when an in-app update is accepted,
+ * the new bundle is downloaded from the MoKu-App GitHub repo, verified by
+ * SHA-256 in the web layer, saved to internal storage through the bridge,
+ * and loaded on the next start — no reinstall needed (same model as the
+ * Shaalix student app).
+ */
+public class MainActivity extends Activity {
+
+    private WebView webView;
+    private ValueCallback<Uri[]> fileCallback;
+    private SharedPreferences prefs;
+
+    private static final String BUNDLE_FILE = "bundle.html";
+    private static final String PREF_BUNDLE_VERSION = "bundle_version";
+    private static final String PREF_SECURE = "secure_screen";
+    private static final int REQ_PERMISSIONS = 41;
+    private static final int REQ_FILE = 42;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        prefs = getSharedPreferences("moku", MODE_PRIVATE);
+        if (prefs.getBoolean(PREF_SECURE, false)) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        }
+        createNotificationChannels();
+        requestRuntimePermissions();
+        startKeepAlive();
+
+        webView = new WebView(this);
+        setContentView(webView);
+
+        WebSettings s = webView.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(true);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setTextZoom(100);
+
+        webView.addJavascriptInterface(new Bridge(), "MoKuNative");
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(
+                    WebView view, WebResourceRequest request) {
+                Uri url = request.getUrl();
+                if ("moku.app".equals(url.getHost())) {
+                    try {
+                        InputStream in = openBundle();
+                        return new WebResourceResponse(
+                                "text/html", "utf-8", in);
+                    } catch (Exception e) {
+                        return new WebResourceResponse("text/plain", "utf-8",
+                                new ByteArrayInputStream(
+                                        "MoKu bundle missing".getBytes(StandardCharsets.UTF_8)));
+                    }
+                }
+                return super.shouldInterceptRequest(view, request);
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(
+                    WebView view, WebResourceRequest request) {
+                String host = request.getUrl().getHost();
+                if ("moku.app".equals(host)) return false;
+                // External links (none in normal use) open in the browser.
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, request.getUrl()));
+                } catch (Exception ignored) { }
+                return true;
+            }
+        });
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view,
+                    ValueCallback<Uri[]> callback,
+                    FileChooserParams params) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                fileCallback = callback;
+                Intent intent = params.createIntent();
+                try {
+                    startActivityForResult(intent, REQ_FILE);
+                } catch (Exception e) {
+                    fileCallback = null;
+                    return false;
+                }
+                return true;
+            }
+
+            @Override
+            public void onPermissionRequest(final PermissionRequest request) {
+                runOnUiThread(() -> request.grant(request.getResources()));
+            }
+        });
+
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                    this::handleBack);
+        }
+
+        webView.loadUrl("https://moku.app/");
+    }
+
+    private InputStream openBundle() throws Exception {
+        File updated = new File(getFilesDir(), BUNDLE_FILE);
+        if (updated.exists() && updated.length() > 1000) {
+            return new FileInputStream(updated);
+        }
+        return getAssets().open(BUNDLE_FILE);
+    }
+
+    private void handleBack() {
+        if (webView == null) { finish(); return; }
+        webView.evaluateJavascript(
+                "(window.__mokuBack && window.__mokuBack()) ? '1' : '0'",
+                value -> {
+                    if (!"\"1\"".equals(value)) finish();
+                });
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (Build.VERSION.SDK_INT < 33) handleBack();
+        else super.onBackPressed();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_FILE && fileCallback != null) {
+            Uri[] result = null;
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                result = new Uri[]{data.getData()};
+            }
+            fileCallback.onReceiveValue(result);
+            fileCallback = null;
+        }
+    }
+
+    private void requestRuntimePermissions() {
+        List<String> needed = new ArrayList<>();
+        String[] wanted = Build.VERSION.SDK_INT >= 33
+                ? new String[]{Manifest.permission.RECORD_AUDIO,
+                        Manifest.permission.CAMERA,
+                        Manifest.permission.POST_NOTIFICATIONS}
+                : new String[]{Manifest.permission.RECORD_AUDIO,
+                        Manifest.permission.CAMERA};
+        for (String p : wanted) {
+            if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) {
+                needed.add(p);
+            }
+        }
+        if (!needed.isEmpty()) {
+            requestPermissions(needed.toArray(new String[0]), REQ_PERMISSIONS);
+        }
+    }
+
+    private void startKeepAlive() {
+        try {
+            Intent svc = new Intent(this, KeepAliveService.class);
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
+            else startService(svc);
+        } catch (Exception ignored) { }
+    }
+
+    private void createNotificationChannels() {
+        if (Build.VERSION.SDK_INT < 26) return;
+        NotificationManager nm =
+                (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        nm.createNotificationChannel(new NotificationChannel(
+                KeepAliveService.CHANNEL_ID, "MoKu connection",
+                NotificationManager.IMPORTANCE_LOW));
+        nm.createNotificationChannel(new NotificationChannel(
+                "moku_messages", "MoKu messages",
+                NotificationManager.IMPORTANCE_HIGH));
+    }
+
+    /** Bridge callable from the bundle as window.MoKuNative. */
+    public class Bridge {
+        @JavascriptInterface
+        public String getBundleVersion() {
+            return prefs.getString(PREF_BUNDLE_VERSION, "1.0.0");
+        }
+
+        @JavascriptInterface
+        public boolean saveBundle(String html, String version) {
+            try {
+                if (html == null || html.length() < 1000) return false;
+                File tmp = new File(getFilesDir(), BUNDLE_FILE + ".tmp");
+                try (FileOutputStream out = new FileOutputStream(tmp)) {
+                    out.write(html.getBytes(StandardCharsets.UTF_8));
+                }
+                File dest = new File(getFilesDir(), BUNDLE_FILE);
+                if (dest.exists() && !dest.delete()) return false;
+                if (!tmp.renameTo(dest)) return false;
+                prefs.edit().putString(PREF_BUNDLE_VERSION, version).apply();
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void reloadApp() {
+            runOnUiThread(() -> {
+                if (webView != null) webView.loadUrl("https://moku.app/");
+            });
+        }
+
+        @JavascriptInterface
+        public void setSecure(boolean on) {
+            prefs.edit().putBoolean(PREF_SECURE, on).apply();
+            runOnUiThread(() -> {
+                if (on) getWindow().addFlags(
+                        WindowManager.LayoutParams.FLAG_SECURE);
+                else getWindow().clearFlags(
+                        WindowManager.LayoutParams.FLAG_SECURE);
+            });
+        }
+
+        @JavascriptInterface
+        public void shareText(String text) {
+            runOnUiThread(() -> {
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType("text/plain");
+                send.putExtra(Intent.EXTRA_TEXT, text);
+                startActivity(Intent.createChooser(send, "Share MoKu code"));
+            });
+        }
+
+        @JavascriptInterface
+        public void notify(String title, String body) {
+            try {
+                NotificationManager nm = (NotificationManager)
+                        getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm == null) return;
+                android.app.PendingIntent pi = android.app.PendingIntent
+                        .getActivity(MainActivity.this, 0,
+                                new Intent(MainActivity.this, MainActivity.class),
+                                android.app.PendingIntent.FLAG_UPDATE_CURRENT
+                                        | android.app.PendingIntent.FLAG_IMMUTABLE);
+                android.app.Notification n =
+                        new android.app.Notification.Builder(MainActivity.this, "moku_messages")
+                                .setSmallIcon(R.drawable.ic_launcher)
+                                .setContentTitle(title)
+                                .setContentText(body)
+                                .setAutoCancel(true)
+                                .setContentIntent(pi)
+                                .build();
+                nm.notify((int) (System.currentTimeMillis() % 100000), n);
+            } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface
+        public void toast(String msg) {
+            runOnUiThread(() -> Toast.makeText(
+                    MainActivity.this, msg, Toast.LENGTH_SHORT).show());
+        }
+    }
+}
