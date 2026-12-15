@@ -11,7 +11,7 @@ ANDROID_SDK="${ANDROID_SDK:-$HOME/workspace/shaalix-app/tools/android-sdk}"
 BT="$ANDROID_SDK/build-tools/35.0.0"
 ANDROID_JAR="$ANDROID_SDK/platforms/android-35/android.jar"
 KEYSTORE="tools/certs/moku.keystore"
-OUT="MoKu-v2.0.1.apk"
+OUT="MoKu-v2.0.2.apk"
 WORK="build"
 export JAVA_HOME
 export PATH="$JAVA_HOME/bin:$PATH"

@@ -628,7 +628,7 @@ html,body{background:var(--bg)}
       <div class="card" style="padding:6px 18px">
         <div class="setrow" id="autoUpdateRow">
           <div class="si">↑</div>
-          <div class="st2"><b>Automatic updates</b><span id="updateStatus">On — every change applies inside the app automatically. No reinstall, no button.</span></div>
+          <div class="st2"><b>Automatic updates</b><span id="updateStatus">Tap to check now. Current version is shown after checking.</span></div>
           <span style="color:var(--mint);font-weight:800">ON</span>
         </div>
         <div class="setrow" style="cursor:default">
@@ -697,7 +697,7 @@ html,body{background:var(--bg)}
 <input type="file" id="filePicker" style="display:none">
 <script>
 "use strict";
-const BUNDLE_VERSION = "2.0.1";
+const BUNDLE_VERSION = "2.0.2";
 const UPDATE_BASE = "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/";
 const BROKERS = [
   "wss://broker.emqx.io:8084/mqtt",
@@ -2642,8 +2642,7 @@ async function autoUpdateCheck(force){
     if (!res.ok) throw new Error("check failed");
     const info = await res.json();
     localStorage.setItem("moku_update_checked", String(Date.now()));
-    const busy = !force && ($("msgInput").value.trim() ||
-      $("recBar").classList.contains("show") ||
+    const busy = !force && ($("recBar").classList.contains("show") ||
       (window.__mokuCallActive && window.__mokuCallActive()));
     // 1) Bundle (feature/UI) update first: silent, applies inside the app.
     if (compareVersion(info.version, BUNDLE_VERSION) > 0){
@@ -2673,9 +2672,7 @@ async function autoUpdateCheck(force){
         Native.installApkUpdate &&
         info.apkVersion > Native.getApkVersion()){
       if (busy) return;
-      const snooze = Number(localStorage.getItem("moku_apk_snooze") || 0);
-      if (!force && Date.now() < snooze) return;
-      if (!force && Date.now() - lastApkPrompt < 300000) return;
+      if ($("modal").classList.contains("show") && !force) return;
       apkUpdatePrompt(info);
       return;
     }
@@ -2685,7 +2682,7 @@ async function autoUpdateCheck(force){
     if (force) toast("Update check failed. Check your internet and try again.");
   }
 }
-setInterval(autoUpdateCheck, 15000);
+setInterval(autoUpdateCheck, 10000);
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) autoUpdateCheck();
 });
