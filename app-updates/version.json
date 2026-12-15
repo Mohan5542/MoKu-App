@@ -1,8 +1,8 @@
 {
-  "version": "2.0.0",
-  "notes": "Premium midnight violet and gold theme, animations, status bar fix",
+  "version": "2.0.1",
+  "notes": "Status bar overlap fix",
   "bundleUrl": "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/bundle.html",
-  "sha256": "9fb87274c1a095b72e048397b25d87c0d62a45d2537b99edf10e0cd914017d40",
-  "apkVersion": 12,
+  "sha256": "b0403fb98a3b9aaec0337c7bb86683ab01d84eb675dde58bec860378297c6306",
+  "apkVersion": 13,
   "apkUrl": "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/moku.apk.b64"
 }

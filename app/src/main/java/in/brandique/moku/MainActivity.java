@@ -88,13 +88,35 @@ public class MainActivity extends Activity {
         webView.setBackgroundColor(0xFF0A0D1C);
         getWindow().setStatusBarColor(0xFF0A0D1C);
         getWindow().setNavigationBarColor(0xFF0A0D1C);
-        // Android 15 edge-to-edge: pad content below status bar / above nav bar
-        webView.setOnApplyWindowInsetsListener((v, insets) -> {
-            v.setPadding(0, insets.getSystemWindowInsetTop(), 0,
-                    insets.getSystemWindowInsetBottom());
+        // Android 15 edge-to-edge: keep content below the status bar and
+        // above the navigation bar, always.
+        android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+        root.setBackgroundColor(0xFF0A0D1C);
+        root.addView(webView, new android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
+        int statusH = 0;
+        int resId = getResources().getIdentifier(
+                "status_bar_height", "dimen", "android");
+        if (resId > 0) statusH = getResources().getDimensionPixelSize(resId);
+        final int fallbackTop = statusH;
+        root.setPadding(0, fallbackTop, 0, 0);
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            int top = fallbackTop, bottom = 0;
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets bars = insets.getInsets(
+                        android.view.WindowInsets.Type.systemBars());
+                top = Math.max(bars.top, fallbackTop);
+                bottom = bars.bottom;
+            } else {
+                top = Math.max(insets.getSystemWindowInsetTop(), fallbackTop);
+                bottom = insets.getSystemWindowInsetBottom();
+            }
+            v.setPadding(0, top, 0, bottom);
             return insets;
         });
-        setContentView(webView);
+        setContentView(root);
+        root.requestApplyInsets();
 
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
