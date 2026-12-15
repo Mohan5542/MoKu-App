@@ -95,7 +95,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        s.setCacheMode(WebSettings.LOAD_NO_CACHE); // bundle updates must never be served stale
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
         s.setTextZoom(100);
@@ -109,8 +109,13 @@ public class MainActivity extends Activity {
                 if ("moku.app".equals(url.getHost())) {
                     try {
                         InputStream in = openBundle();
-                        return new WebResourceResponse(
+                        WebResourceResponse resp = new WebResourceResponse(
                                 "text/html", "utf-8", in);
+                        java.util.Map<String, String> headers =
+                                new java.util.HashMap<>();
+                        headers.put("Cache-Control", "no-store");
+                        resp.setResponseHeaders(headers);
+                        return resp;
                     } catch (Exception e) {
                         return new WebResourceResponse("text/plain", "utf-8",
                                 new ByteArrayInputStream(
@@ -416,6 +421,9 @@ public class MainActivity extends Activity {
                 if (dest.exists() && !dest.delete()) return false;
                 if (!tmp.renameTo(dest)) return false;
                 prefs.edit().putString(PREF_BUNDLE_VERSION, version).apply();
+                runOnUiThread(() -> {
+                    if (webView != null) webView.clearCache(true);
+                });
                 return true;
             } catch (Exception e) {
                 return false;
@@ -425,7 +433,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void reloadApp() {
             runOnUiThread(() -> {
-                if (webView != null) webView.loadUrl("https://moku.app/");
+                if (webView != null) {
+                    webView.clearCache(true);
+                    webView.loadUrl("https://moku.app/?v="
+                            + System.currentTimeMillis());
+                }
             });
         }
 

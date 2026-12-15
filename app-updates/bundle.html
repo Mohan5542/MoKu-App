@@ -523,7 +523,7 @@ body{background:radial-gradient(900px 600px at 85% -10%,#1d2a6b 0%,transparent 5
         <div class="mt"><button class="btn ghost" id="saveNameBtn">Save name</button></div>
       </div>
       <div class="card" style="padding:6px 18px">
-        <div class="setrow" style="cursor:default">
+        <div class="setrow" id="autoUpdateRow">
           <div class="si">↑</div>
           <div class="st2"><b>Automatic updates</b><span id="updateStatus">On — every change applies inside the app automatically. No reinstall, no button.</span></div>
           <span style="color:var(--mint);font-weight:800">ON</span>
@@ -594,7 +594,7 @@ body{background:radial-gradient(900px 600px at 85% -10%,#1d2a6b 0%,transparent 5
 <input type="file" id="filePicker" style="display:none">
 <script>
 "use strict";
-const BUNDLE_VERSION = "1.7.1";
+const BUNDLE_VERSION = "1.7.2";
 const UPDATE_BASE = "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/";
 const BROKERS = [
   "wss://broker.emqx.io:8084/mqtt",
@@ -1029,6 +1029,8 @@ async function onRelayMessage(topic, payloadStr){
     if (data.code && data.code !== me.code){
       const was = presence[data.code];
       presence[data.code] = !!data.online;
+      if (data.online && !was && peers[data.code])
+        setTimeout(() => sendProfile(data.code), 800);
       if (!data.online && data.ts) lastSeen[data.code] = data.ts;
       if (presence[data.code] && !was) flushOutbox(data.code);
       refreshPresenceUI(data.code);
@@ -1128,8 +1130,10 @@ function avatarInner(name, dp){
 }
 function sendProfile(peerCode){
   if (!peers[peerCode]) return;
-  sendEncrypted(peerCode, { kind: "profile", name: me.name,
-    dp: localStorage.getItem("moku_dp") || "" }, false).catch(() => {});
+  // Queued like a message: if they are offline, the DP still reaches them
+  // when they come back. Delivered ack clears it from the outbox.
+  sendEncrypted(peerCode, { id: uid(), kind: "profile", name: me.name,
+    dp: localStorage.getItem("moku_dp") || "" }, true).catch(() => {});
 }
 function viewDp(name, dp){
   if (!dp){ toast("No profile picture"); return; }
@@ -1315,6 +1319,8 @@ function blobToDataUrl(blob){
 async function onIncomingMessage(peerCode, obj){
   if (obj.kind === "typing"){ showTyping(peerCode); return; }
   if (obj.kind === "profile"){
+    sendEncrypted(peerCode, { kind: "delivered", refId: obj.id }, false)
+      .catch(() => {});
     if (peers[peerCode]){
       if (obj.name) peers[peerCode].name = obj.name;
       peers[peerCode].dp = obj.dp || "";
@@ -1558,6 +1564,7 @@ async function openChat(code){
   $("blockedBar").style.display = p.blocked ? "block" : "none";
   $("composerBar").style.display = p.blocked ? "none" : "flex";
   $("chatAvatar").innerHTML = avatarInner(p.name, p.dp);
+  sendProfile(code);
   $("chatAvatar").onclick = () => viewDp(p.name, p.dp);
   updateChatHeadStatus();
   showScreen("chatScreen");
@@ -1881,12 +1888,12 @@ $("filePicker").addEventListener("change", async e => {
     img.onload = () => {
       const size = Math.min(img.width, img.height);
       const c = document.createElement("canvas");
-      c.width = c.height = 512;
+      c.width = c.height = 320;
       c.getContext("2d").drawImage(img,
         (img.width - size) / 2, (img.height - size) / 2, size, size,
-        0, 0, 512, 512);
+        0, 0, 320, 320);
       URL.revokeObjectURL(url);
-      const dp = c.toDataURL("image/jpeg", 0.82);
+      const dp = c.toDataURL("image/jpeg", 0.78);
       localStorage.setItem("moku_dp", dp);
       $("profileAvatar").innerHTML = avatarInner(me.name, dp);
       Object.keys(peers).forEach(sendProfile);
@@ -2432,6 +2439,10 @@ function removeDp(){
   Object.keys(peers).forEach(sendProfile);
   toast("DP removed");
 }
+$("autoUpdateRow").onclick = () => {
+  toast("Checking for updates…");
+  autoUpdateCheck(true);
+};
 $("aboutRow").onclick = () => showModal(`<h3>🔐 How MoKu stays private</h3>
   <p>• No account, no phone number, no database.<br>
   • Your code is made from a secret key that never leaves your phone.<br>
@@ -2494,53 +2505,78 @@ $("pinPad").addEventListener("click", async e => {
 
 // ---------- automatic update: checks every 15 seconds, applies itself ----------
 let updateInProgress = false;
-async function autoUpdateCheck(){
-  if (updateInProgress || document.visibilityState !== "visible") return;
+let lastApkPrompt = 0;
+function apkUpdatePrompt(info){
+  lastApkPrompt = Date.now();
+  showModal(`<h3>Update ready</h3>
+    <p>A new MoKu version is ready. Tap Install and confirm on the
+    Android screen. Your chats, code and stickers stay safe.</p>
+    <div class="row mt">
+      <button class="btn ghost" onclick="snoozeApkUpdate()">Later</button>
+      <button class="btn mint" onclick="installApkNow()">Install now</button>
+    </div>`);
+  window.__pendingApkUrl = info.apkUrl || (UPDATE_BASE + "moku.apk.b64");
+}
+function snoozeApkUpdate(){
+  localStorage.setItem("moku_apk_snooze", String(Date.now() + 1800000));
+  closeModal();
+}
+function installApkNow(){
+  closeModal();
+  localStorage.removeItem("moku_apk_snooze");
+  if (Native && Native.installApkUpdate)
+    Native.installApkUpdate(window.__pendingApkUrl ||
+      (UPDATE_BASE + "moku.apk.b64"));
+}
+async function autoUpdateCheck(force){
+  if (updateInProgress) return;
   try {
     const res = await fetch(UPDATE_BASE + "version.json?t=" + Date.now(),
       { cache: "no-store" });
-    if (!res.ok) return;
+    if (!res.ok) throw new Error("check failed");
     const info = await res.json();
-    // Native (APK) self-update: app downloads the new APK itself and opens
-    // the installer. Only Android's one Install tap remains.
+    localStorage.setItem("moku_update_checked", String(Date.now()));
+    const busy = !force && ($("msgInput").value.trim() ||
+      $("recBar").classList.contains("show") ||
+      (window.__mokuCallActive && window.__mokuCallActive()));
+    // 1) Bundle (feature/UI) update first: silent, applies inside the app.
+    if (compareVersion(info.version, BUNDLE_VERSION) > 0){
+      if (busy) return;
+      updateInProgress = true;
+      const url = info.bundleUrl || (UPDATE_BASE + "bundle.html");
+      const bres = await fetch(url + "?t=" + Date.now(),
+        { cache: "no-store" });
+      if (!bres.ok) throw new Error("download failed");
+      const html = await bres.text();
+      if (info.sha256 && await sha256Hex(html) !== info.sha256)
+        throw new Error("verification failed");
+      if (Native && Native.saveBundle){
+        if (!Native.saveBundle(html, info.version))
+          throw new Error("save failed");
+        if (currentChat)
+          sessionStorage.setItem("moku_restore_chat", currentChat);
+        toast("MoKu updated to " + info.version);
+        setTimeout(() => Native.reloadApp(), 600);
+        return;
+      }
+      updateInProgress = false;
+      return;
+    }
+    // 2) Native (APK) update: app downloads it and opens the installer.
     if (info.apkVersion && Native && Native.getApkVersion &&
         Native.installApkUpdate &&
         info.apkVersion > Native.getApkVersion()){
-      const tried = sessionStorage.getItem("moku_apk_tried");
-      const busyApk = $("msgInput").value.trim() ||
-        $("recBar").classList.contains("show") ||
-        (window.__mokuCallActive && window.__mokuCallActive());
-      if (!busyApk && tried !== String(info.apkVersion)){
-        sessionStorage.setItem("moku_apk_tried", String(info.apkVersion));
-        toast("A MoKu update is ready. Tap Install to apply it.");
-        Native.installApkUpdate(info.apkUrl ||
-          (UPDATE_BASE + "moku.apk.b64"));
-        return;
-      }
+      if (busy) return;
+      const snooze = Number(localStorage.getItem("moku_apk_snooze") || 0);
+      if (!force && Date.now() < snooze) return;
+      if (!force && Date.now() - lastApkPrompt < 300000) return;
+      apkUpdatePrompt(info);
+      return;
     }
-    if (compareVersion(info.version, BUNDLE_VERSION) <= 0) return;
-    // Don't interrupt typing, recording or a call; retry in 15 seconds.
-    const busy = $("msgInput").value.trim() ||
-      $("recBar").classList.contains("show") ||
-      (window.__mokuCallActive && window.__mokuCallActive());
-    if (busy) return;
-    updateInProgress = true;
-    const url = info.bundleUrl || (UPDATE_BASE + "bundle.html");
-    const bres = await fetch(url + "?t=" + Date.now(), { cache: "no-store" });
-    if (!bres.ok) throw new Error("download failed");
-    const html = await bres.text();
-    if (info.sha256 && await sha256Hex(html) !== info.sha256)
-      throw new Error("verification failed");
-    if (Native && Native.saveBundle){
-      if (!Native.saveBundle(html, info.version))
-        throw new Error("save failed");
-      if (currentChat)
-        sessionStorage.setItem("moku_restore_chat", currentChat);
-      toast("✨ MoKu updated to " + info.version);
-      setTimeout(() => Native.reloadApp(), 700);
-    }
+    if (force) toast("MoKu is up to date (" + BUNDLE_VERSION + ")");
   } catch(e){
-    updateInProgress = false; // silent retry on next 15s cycle
+    updateInProgress = false;
+    if (force) toast("Update check failed. Check your internet and try again.");
   }
 }
 setInterval(autoUpdateCheck, 15000);
@@ -2766,6 +2802,7 @@ async function startApp(){
   await loadLastMessages();
   renderRequests(); renderChatList(); updateConnStatus();
   applyWallpaper(); syncMutedNative(); syncPeerNames(); cleanupExpired();
+  setTimeout(() => Object.keys(peers).forEach(sendProfile), 4000);
   if (localStorage.getItem("moku_secure") === "1" && Native && Native.setSecure)
     Native.setSecure(true);
   if (Native && Native.setMyCode) Native.setMyCode(me.code);
