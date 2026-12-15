@@ -421,6 +421,79 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .iconbtn:active{transform:scale(.92)}
 #toast{transition:opacity .25s,transform .25s}
 .reqcard{animation:screenIn .3s ease both}
+/* v2.0 premium theme: midnight indigo, violet, gold (not WhatsApp) */
+:root{
+  --bg:#0a0d1c; --bg2:#10142a; --card:#171c38; --card2:#1f2650;
+  --violet:#7c5cff; --violet2:#9d7bff; --mint:#f5c451; --pink:#ff5c8a;
+  --text:#f4f2ff; --muted:#9aa0c7; --line:rgba(157,123,255,.14);
+  --bubble-me:#5b3df0; --bubble-peer:#1a2044;
+  --danger:#ff5c6c; --ok:#f5c451;
+}
+html,body{background:var(--bg)}
+#app{background:
+  radial-gradient(900px 500px at 85% -10%, rgba(124,92,255,.20), transparent 60%),
+  radial-gradient(700px 420px at -10% 105%, rgba(245,196,81,.08), transparent 60%),
+  linear-gradient(180deg,#0d1128,#0a0d1c)}
+.topbar{background:rgba(16,20,42,.92)!important;backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line)}
+#splash{background:radial-gradient(700px 500px at 50% 30%,
+  rgba(124,92,255,.28), transparent 65%),#0a0d1c!important}
+.splashMark{filter:drop-shadow(0 16px 38px rgba(124,92,255,.5))}
+.logo{background:linear-gradient(145deg,#7c5cff,#5b3df0)!important;
+  box-shadow:0 8px 22px rgba(124,92,255,.45)}
+.logo svg path{fill:#fff}
+.logo svg circle{fill:#f5c451}
+.searchBox{background:rgba(23,28,56,.85);border:1px solid var(--line)}
+.chatitem{border-bottom:1px solid rgba(157,123,255,.07)}
+.chatitem:active{background:rgba(124,92,255,.12)}
+.avatar{background:linear-gradient(145deg,#2a3168,#1a2044);color:#cfc6ff}
+.badge{background:linear-gradient(145deg,#f5c451,#e8a93c);color:#231a02}
+#msgs{background-color:transparent;
+  background-image:radial-gradient(rgba(157,123,255,.07) 1.2px,transparent 1.3px)}
+.bub.me{background:linear-gradient(145deg,#6d4dff,#5335e8)!important;
+  box-shadow:0 6px 18px rgba(91,61,240,.35)}
+.bub.peer{background:#1a2044!important;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.daychip,.datechip{background:rgba(31,38,80,.9);color:#cfc6ff}
+#composer{background:rgba(13,17,40,.92);backdrop-filter:blur(14px);
+  border-top:1px solid var(--line)}
+#msgInput{background:#171c38!important;border:1px solid var(--line)!important}
+#sendBtn,#micBtn{background:linear-gradient(145deg,#7c5cff,#5b3df0)!important;
+  box-shadow:0 8px 22px rgba(124,92,255,.5)}
+#fabNew{background:linear-gradient(145deg,#7c5cff,#5b3df0);
+  box-shadow:0 12px 28px rgba(124,92,255,.55)}
+.bottomNav{background:rgba(13,17,40,.94);backdrop-filter:blur(14px);
+  border-top:1px solid var(--line)}
+.bottomNav button.active{color:#f5c451}
+.btn.mint{background:linear-gradient(145deg,#7c5cff,#5b3df0);color:#fff}
+.card{background:rgba(23,28,56,.85);border:1px solid var(--line)}
+#modalBox{background:#141936;border:1px solid var(--line)}
+.setrow .si{background:#1f2650;color:#cfc6ff}
+.tick.read{color:#f5c451}
+#chatStatus.typing{color:#f5c451!important}
+.connPill{color:#9aa0c7}
+/* animations */
+.screen.active{animation:screenIn .34s cubic-bezier(.16,.84,.3,1) both}
+@keyframes screenIn{from{opacity:0;transform:translateX(18px)}
+  to{opacity:1;transform:none}}
+.chatitem{animation:itemIn .4s cubic-bezier(.16,.84,.3,1) both}
+.chatitem:nth-child(2){animation-delay:.04s}
+.chatitem:nth-child(3){animation-delay:.08s}
+.chatitem:nth-child(4){animation-delay:.12s}
+.chatitem:nth-child(5){animation-delay:.16s}
+@keyframes itemIn{from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:none}}
+.bub{animation:bubIn .28s cubic-bezier(.2,.9,.3,1.25) both}
+.bub.me{transform-origin:bottom right}
+.bub.peer{transform-origin:bottom left}
+@keyframes bubIn{from{opacity:0;transform:translateY(9px) scale(.94)}
+  to{opacity:1;transform:none}}
+#fabNew{animation:fabIn .45s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes fabIn{from{opacity:0;transform:scale(.5) rotate(-30deg)}
+  to{opacity:1;transform:none}}
+#modalBox{animation:modalIn .3s cubic-bezier(.2,.9,.3,1.2) both}
+.setrow{animation:itemIn .35s ease both}
+.headBtns button{transition:transform .15s,background .15s}
+.headBtns button:active{transform:scale(.88);background:rgba(124,92,255,.18)}
 </style>
 </head>
 <body>
@@ -624,7 +697,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 <input type="file" id="filePicker" style="display:none">
 <script>
 "use strict";
-const BUNDLE_VERSION = "1.9.0";
+const BUNDLE_VERSION = "2.0.0";
 const UPDATE_BASE = "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/";
 const BROKERS = [
   "wss://broker.emqx.io:8084/mqtt",

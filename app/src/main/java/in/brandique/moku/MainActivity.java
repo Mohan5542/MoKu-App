@@ -85,6 +85,15 @@ public class MainActivity extends Activity {
         startKeepAlive();
 
         webView = new WebView(this);
+        webView.setBackgroundColor(0xFF0A0D1C);
+        getWindow().setStatusBarColor(0xFF0A0D1C);
+        getWindow().setNavigationBarColor(0xFF0A0D1C);
+        // Android 15 edge-to-edge: pad content below status bar / above nav bar
+        webView.setOnApplyWindowInsetsListener((v, insets) -> {
+            v.setPadding(0, insets.getSystemWindowInsetTop(), 0,
+                    insets.getSystemWindowInsetBottom());
+            return insets;
+        });
         setContentView(webView);
 
         WebSettings s = webView.getSettings();

@@ -1,8 +1,8 @@
 {
-  "version": "1.9.0",
-  "notes": "Premium animated UI, keyboard-safe chat header, cleaner chat screen",
+  "version": "2.0.0",
+  "notes": "Premium midnight violet and gold theme, animations, status bar fix",
   "bundleUrl": "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/bundle.html",
-  "sha256": "62be3ef60b681ed5d87b0527386e6b0c6daf8fdeb14516ddc011449d02243851",
-  "apkVersion": 11,
+  "sha256": "9fb87274c1a095b72e048397b25d87c0d62a45d2537b99edf10e0cd914017d40",
+  "apkVersion": 12,
   "apkUrl": "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/moku.apk.b64"
 }
