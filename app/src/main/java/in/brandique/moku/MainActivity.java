@@ -622,6 +622,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void setMyCode(String code) {
+            prefs.edit().putString("my_code", code).apply();
+        }
+
+        @JavascriptInterface
         public void toast(String msg) {
             runOnUiThread(() -> Toast.makeText(
                     MainActivity.this, msg, Toast.LENGTH_SHORT).show());

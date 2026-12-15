@@ -1,8 +1,8 @@
 {
-  "version": "1.6.0",
-  "notes": "Live typing, 6-char invite + link, DP, WhatsApp UI, call permissions",
+  "version": "1.7.0",
+  "notes": "Notifications only for real messages, premium opening and UI",
   "bundleUrl": "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/bundle.html",
-  "sha256": "2cb7fbe2d5ce44492fc33acd58580c2970263bf0c3d0393f3e9bef75f78cd063",
-  "apkVersion": 6,
+  "sha256": "09a91ba4ee726373525f9364b9d2aa99e85730920b9ee80bc7f856f1971fb33d",
+  "apkVersion": 7,
   "apkUrl": "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/moku.apk.b64"
 }

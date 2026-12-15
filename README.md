@@ -51,6 +51,9 @@ Private chat app for two phones. No account, no phone number, **no database**,
   Media shows instantly on the sender side, chunks are large and sent in
   parallel, receivers assemble in memory and see a thumbnail + % while
   downloading.
+- Notifications fire ONLY for real messages, chat requests and calls.
+  Typing/delivered/seen/reaction/profile control signals carry no
+  `notify` flag and never raise a notification; own messages are skipped.
 - Notifications are grouped per chat like WhatsApp: one entry per person
   with the latest message lines and a count; opening the chat clears it.
 - **Automatic updates — never reinstall:** the app checks every 15 seconds
@@ -82,7 +85,7 @@ whole app is one HTML bundle (`app/src/main/assets/bundle.html`).
 Requires JDK 17 + Android SDK (build-tools 35, platform android-35):
 
 ```bash
-./build-apk.sh   # produces MoKu-v1.6.apk
+./build-apk.sh   # produces MoKu-v1.7.apk
 ```
 
 The signing keystore is generated locally at `tools/certs/moku.keystore`

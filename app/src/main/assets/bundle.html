@@ -310,6 +310,50 @@ body{background:var(--bg)!important}
   box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer;z-index:20}
 .badge{background:#25d366;color:#0b141a}
 #chatStatus.typing{color:#25d366!important;font-weight:600}
+/* v1.7 premium */
+#splash{background:#0b141a!important;gap:14px}
+.splashMark{animation:splashIn .8s cubic-bezier(.2,.9,.3,1) both;
+  filter:drop-shadow(0 14px 34px rgba(0,168,132,.35))}
+@keyframes splashIn{from{opacity:0;transform:translateY(14px) scale(.92)}
+  to{opacity:1;transform:none}}
+#splash h1{font-size:40px;font-weight:800;letter-spacing:.4px;color:#e9edef;
+  animation:splashIn .8s .12s cubic-bezier(.2,.9,.3,1) both}
+#splash p{color:#8696a0;font-size:11.5px;font-weight:700;letter-spacing:4px;
+  animation:splashIn .8s .22s cubic-bezier(.2,.9,.3,1) both}
+.splashBar{width:120px;height:3px;border-radius:99px;background:#1f2c34;
+  overflow:hidden;margin-top:16px}
+.splashBar i{display:block;height:100%;width:45%;border-radius:99px;
+  background:#00a884;animation:splashLoad 1.1s ease-in-out infinite}
+@keyframes splashLoad{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+.topbar h1{font-size:21px;font-weight:700;letter-spacing:.2px}
+.logo{width:38px;height:38px;font-size:17px}
+.iconbtn{color:#aebac1}
+.chatitem .nm{font-size:16.5px;font-weight:600;color:#e9edef}
+.chatitem .last{color:#8696a0;font-size:14px}
+.chatitem .when{color:#8696a0;font-size:12px}
+.avatar{color:#cfd8dc;font-weight:700}
+.searchBox{border:1px solid rgba(255,255,255,.04)}
+.searchBox svg{flex:none}
+.bottomNav button{font-weight:600}
+.bottomNav button.active{background:transparent;color:#25d366}
+.bottomNav .ni svg{display:block;margin:0 auto}
+#fabNew{border-radius:16px;font-size:24px;font-weight:300}
+.setrow .si{background:#1f2c34;color:#aebac1;font-size:17px}
+.setrow .si svg{display:block}
+.card{border:1px solid rgba(255,255,255,.04)}
+#modalBox{background:#1f2c34;border:1px solid rgba(255,255,255,.05);
+  box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.menuItem{color:#e9edef}
+input[type=text]{background:#111b21;border:1px solid rgba(255,255,255,.07)}
+input:focus{border-color:#00a884}
+#attachMenu{background:#1f2c34;border:1px solid rgba(255,255,255,.05);
+  box-shadow:0 18px 44px rgba(0,0,0,.5)}
+#attachMenu .att{color:#e9edef}
+#stickerPanel{background:#111b21}
+.headBtns button{color:#aebac1}
+#chatHead .nm{color:#e9edef;font-weight:600}
+#chatHead .st{color:#8696a0}
+.connPill{color:#8696a0}
 /* v1.4: stickers exactly like WhatsApp — no bubble, no background */
 .bub.stickerBub{background:transparent!important;box-shadow:none!important;
   padding:2px 0 0;max-width:62%}
@@ -349,7 +393,20 @@ body{background:radial-gradient(900px 600px at 85% -10%,#1d2a6b 0%,transparent 5
 </style>
 </head>
 <body>
-<div id="splash"><div class="logo">M</div><h1>MoKu</h1><p>🔒 Private chat · No database · No account</p></div>
+<div id="splash">
+  <div class="splashMark">
+    <svg viewBox="0 0 64 64" width="76" height="76" fill="none">
+      <path d="M32 6a26 26 0 1 1-15.4 47.1L8 58l5.2-8.2A26 26 0 0 1 32 6Z"
+        fill="#00a884"/>
+      <circle cx="21" cy="32" r="4.2" fill="#0b141a"/>
+      <circle cx="32" cy="32" r="4.2" fill="#0b141a"/>
+      <circle cx="43" cy="32" r="4.2" fill="#0b141a"/>
+    </svg>
+  </div>
+  <h1>MoKu</h1>
+  <p>PRIVATE MESSAGING</p>
+  <div class="splashBar"><i></i></div>
+</div>
 <div id="app">
 
   <!-- LOCK -->
@@ -366,17 +423,17 @@ body{background:radial-gradient(900px 600px at 85% -10%,#1d2a6b 0%,transparent 5
     <div class="topbar">
       <div class="logo">M</div>
       <div><h1>MoKu</h1><div class="sub connPill" id="connStatus"><i></i>Connecting…</div></div>
-      <button class="iconbtn" id="settingsBtn" title="Settings">⚙️</button>
+      <button class="iconbtn" id="settingsBtn" title="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z"/></svg></button>
     </div>
-    <div class="searchBox"><span>🔎</span><input id="chatSearch" type="text" placeholder="Search chats"></div>
+    <div class="searchBox"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#8696a0" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="chatSearch" type="text" placeholder="Search chats"></div>
     <div class="scroll" style="padding-top:8px">
       <div id="requestsBox"></div>
       <div id="chatList"></div>
     </div>
-    <button id="fabNew" title="New chat">💬</button>
+    <button id="fabNew" title="New chat">+</button>
     <nav class="bottomNav">
-      <button class="active" onclick="goHome()"><span class="ni">💬</span>Chats</button>
-      <button onclick="goSettings()"><span class="ni">⚙️</span>Settings</button>
+      <button class="active" onclick="goHome()"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 1 1-3.5-6.6L21 4l-1.2 3.4c.8 1.4 1.2 2.9 1.2 4.6Z"/></svg></span>Chats</button>
+      <button onclick="goSettings()"><span class="ni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z"/></svg></span>Settings</button>
     </nav>
   </div>
 
@@ -467,12 +524,12 @@ body{background:radial-gradient(900px 600px at 85% -10%,#1d2a6b 0%,transparent 5
       </div>
       <div class="card" style="padding:6px 18px">
         <div class="setrow" style="cursor:default">
-          <div class="si">⬆️</div>
+          <div class="si">↑</div>
           <div class="st2"><b>Automatic updates</b><span id="updateStatus">On — every change applies inside the app automatically. No reinstall, no button.</span></div>
           <span style="color:var(--mint);font-weight:800">ON</span>
         </div>
         <div class="setrow" style="cursor:default">
-          <div class="si">🎨</div>
+          <div class="si">◐</div>
           <div class="st2"><b>Chat wallpaper</b><span>Choose your chat background</span></div>
           <div class="wallDots" id="wallDots">
             <button data-wall="" style="background:#101736" title="Default"></button>
@@ -482,12 +539,12 @@ body{background:radial-gradient(900px 600px at 85% -10%,#1d2a6b 0%,transparent 5
           </div>
         </div>
         <div class="setrow" id="pinRow">
-          <div class="si">🔑</div>
+          <div class="si">⚿</div>
           <div class="st2"><b>App lock PIN</b><span id="pinStatus">Off</span></div>
           <span>›</span>
         </div>
         <div class="setrow" id="notifRow">
-          <div class="si">🔔</div>
+          <div class="si">♪</div>
           <div class="st2"><b>Notifications</b><span>Alert when a message arrives, online or offline</span></div>
           <div class="switch" id="notifSwitch"></div>
         </div>
@@ -497,7 +554,7 @@ body{background:radial-gradient(900px 600px at 85% -10%,#1d2a6b 0%,transparent 5
           <div class="switch" id="receiptsSwitch"></div>
         </div>
         <div class="setrow" id="secureRow">
-          <div class="si">🛡️</div>
+          <div class="si">⛨</div>
           <div class="st2"><b>Block screenshots</b><span>Screenshots and screen recording blocked in MoKu</span></div>
           <div class="switch" id="secureSwitch"></div>
         </div>
@@ -537,7 +594,7 @@ body{background:radial-gradient(900px 600px at 85% -10%,#1d2a6b 0%,transparent 5
 <input type="file" id="filePicker" style="display:none">
 <script>
 "use strict";
-const BUNDLE_VERSION = "1.6.0";
+const BUNDLE_VERSION = "1.7.0";
 const UPDATE_BASE = "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/";
 const BROKERS = [
   "wss://broker.emqx.io:8084/mqtt",
@@ -941,7 +998,8 @@ async function clearOutboxFor(msgId){
 async function sendEncrypted(peerCode, obj, queueIfOffline = true){
   const enc = await encryptFor(peerCode, obj);
   return sendEnvelope(peerCode,
-    { t: "msg", mid: uid(), msgId: obj.id, from: me.code, iv: enc.iv, ct: enc.ct },
+    { t: "msg", mid: uid(), msgId: obj.id, from: me.code, iv: enc.iv,
+      ct: enc.ct, notify: obj.kind === "call-offer" },
     queueIfOffline);
 }
 let flushing = false;
@@ -997,7 +1055,8 @@ async function onRelayMessage(topic, payloadStr){
 async function sendChatRequest(peerCode){
   sentReqs[peerCode] = Date.now(); saveReqs();
   await sendEnvelope(peerCode, {
-    t: "req", mid: uid(), from: me.code, name: me.name, pub: me.pubJwk, ts: Date.now()
+    t: "req", mid: uid(), from: me.code, name: me.name, pub: me.pubJwk,
+    ts: Date.now(), notify: true
   }, false);
 }
 async function resendPendingRequests(){
@@ -1148,7 +1207,9 @@ async function markUpTo(peerCode, refId, status){
 async function queueOrSend(peerCode, obj, skipStatus){
   const enc = await encryptFor(peerCode, obj);
   const envelope = { t: "msg", mid: uid(), msgId: obj.id, from: me.code,
-    iv: enc.iv, ct: enc.ct };
+    iv: enc.iv, ct: enc.ct,
+    // Only real user messages may raise a notification on the other phone.
+    notify: obj.kind === "filechunk" ? obj.idx === 0 : true };
   const sent = await sendEnvelope(peerCode, envelope, true); // tracked
   if (!skipStatus)
     await markMessageStatus(obj.id, sent ? "sent" : "queued");
@@ -2708,7 +2769,10 @@ async function startApp(){
   applyWallpaper(); syncMutedNative(); syncPeerNames(); cleanupExpired();
   if (localStorage.getItem("moku_secure") === "1" && Native && Native.setSecure)
     Native.setSecure(true);
-  if (Native && Native.setNotifyTopic) Native.setNotifyTopic(myTopic);
+  if (Native && Native.setMyCode) Native.setMyCode(me.code);
+  if (Native && Native.setNotifyTopic)
+    Native.setNotifyTopic(myShortTopic && myShortTopic !== myTopic
+      ? myTopic + "," + myShortTopic : myTopic);
   if (Native && Native.setNotificationsEnabled)
     Native.setNotificationsEnabled(notifOn());
   relays.forEach((r, i) => setTimeout(() => r.connect(), i * 700));

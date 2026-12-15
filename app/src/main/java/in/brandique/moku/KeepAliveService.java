@@ -83,19 +83,24 @@ public class KeepAliveService extends Service {
 
     private void startListeners() {
         SharedPreferences prefs = getSharedPreferences("moku", MODE_PRIVATE);
-        String topic = prefs.getString(PREF_NOTIFY_TOPIC, null);
-        if (topic == null) return;
-        for (String[] broker : BROKERS) {
-            String key = broker[0] + "|" + topic;
-            synchronized (startedFor) {
-                if (startedFor.contains(key)) continue;
-                startedFor.add(key);
+        String topics = prefs.getString(PREF_NOTIFY_TOPIC, null);
+        if (topics == null) return;
+        for (String topic : topics.split(",")) {
+            if (topic.isEmpty()) continue;
+            for (String[] broker : BROKERS) {
+                String key = broker[0] + "|" + topic;
+                synchronized (startedFor) {
+                    if (startedFor.contains(key)) continue;
+                    startedFor.add(key);
+                }
+                final String topicBase = topic;
+                Thread t = new Thread(
+                        () -> listenLoop(broker[0],
+                                Integer.parseInt(broker[1]), topicBase),
+                        "moku-notify-" + broker[0]);
+                t.setDaemon(true);
+                t.start();
             }
-            Thread t = new Thread(
-                    () -> listenLoop(broker[0], Integer.parseInt(broker[1]), topic),
-                    "moku-notify-" + broker[0]);
-            t.setDaemon(true);
-            t.start();
         }
     }
 
@@ -210,6 +215,14 @@ public class KeepAliveService extends Service {
         boolean isMessage = payload.contains("\"t\":\"msg\"");
         boolean isRequest = payload.contains("\"t\":\"req\"");
         if (!isMessage && !isRequest) return;
+        // Only real user messages / requests / calls carry notify:true.
+        // Typing, delivered, seen, reactions, profile sync and other
+        // control signals must NEVER raise a notification.
+        if (!payload.contains("\"notify\":true")) return;
+        String myCode = prefs.getString("my_code", "");
+        Matcher fromCheck = Pattern.compile("\"from\":\"([^\"]+)\"")
+                .matcher(payload);
+        if (fromCheck.find() && fromCheck.group(1).equals(myCode)) return;
         Matcher m = Pattern.compile("\"mid\":\"([^\"]+)\"").matcher(payload);
         String mid = m.find() ? m.group(1) : payload.hashCode() + "";
         synchronized (notifiedMids) {
