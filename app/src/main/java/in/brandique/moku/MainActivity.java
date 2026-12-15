@@ -239,8 +239,10 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (Build.VERSION.SDK_INT < 33) handleBack();
-        else super.onBackPressed();
+        // Always route through the web layer first: chat -> chats list,
+        // settings -> home, panels/modals close. The app only closes
+        // from the home screen.
+        handleBack();
     }
 
     @Override

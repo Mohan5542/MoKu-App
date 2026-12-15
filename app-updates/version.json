@@ -1,8 +1,8 @@
 {
-  "version": "1.7.0",
-  "notes": "Notifications only for real messages, premium opening and UI",
+  "version": "1.7.1",
+  "notes": "Back button fix, professional English, premium UI, notification fix",
   "bundleUrl": "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/bundle.html",
-  "sha256": "09a91ba4ee726373525f9364b9d2aa99e85730920b9ee80bc7f856f1971fb33d",
-  "apkVersion": 7,
+  "sha256": "a7576b2b212b6ec0b237e94654328d3f398a0f9790c1f587ca13ec820f0c544a",
+  "apkVersion": 8,
   "apkUrl": "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/moku.apk.b64"
 }

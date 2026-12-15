@@ -471,7 +471,7 @@ body{background:radial-gradient(900px 600px at 85% -10%,#1d2a6b 0%,transparent 5
         <div id="stickerGrid"></div>
         <div id="myStickerGrid"></div>
         <button class="btn mint" id="importStickersBtn">📥 Import WhatsApp stickers</button>
-        <p class="small center" style="margin-top:7px">WhatsApp folder select cheyyi — anni stickers MoKu loki vachesthayi</p>
+        <p class="small center" style="margin-top:7px">Select the WhatsApp Stickers folder to import all your stickers</p>
       </div>
       <div id="recBar">
         <div class="recdot"></div><b id="recTime">0:00</b>
@@ -594,7 +594,7 @@ body{background:radial-gradient(900px 600px at 85% -10%,#1d2a6b 0%,transparent 5
 <input type="file" id="filePicker" style="display:none">
 <script>
 "use strict";
-const BUNDLE_VERSION = "1.7.0";
+const BUNDLE_VERSION = "1.7.1";
 const UPDATE_BASE = "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/";
 const BROKERS = [
   "wss://broker.emqx.io:8084/mqtt",
@@ -1838,7 +1838,7 @@ window.__mokuStickerImportDone = function(total){
 $("importStickersBtn").onclick = () => {
   if (Native && Native.importStickers){
     stickerImportCount = 0;
-    toast("WhatsApp Stickers folder select chesi Allow ivvu bro");
+    toast("Select the WhatsApp Stickers folder and tap Allow");
     Native.importStickers();
   } else {
     // Fallback: pick sticker files manually (multi-select)
@@ -2165,10 +2165,10 @@ $("copyCodeBtn").onclick = async () => {
   catch(e){ toast(myShortCode()); }
 };
 $("shareCodeBtn").onclick = () => {
-  const text = "MoKu lo naatho private ga chat cheyyi 🔐\n" +
-    "👉 moku://invite/" + myShortCode() + "\n" +
-    "Link click cheyyi, MoKu open ayyi invite vastundi. " +
-    "Na code: " + myShortCode();
+  const text = "Chat with me privately on MoKu.\n" +
+    "moku://invite/" + myShortCode() + "\n" +
+    "Tap the link to open MoKu and send me an invite. " +
+    "My invite code: " + myShortCode();
   if (Native && Native.shareText) Native.shareText(text);
   else if (navigator.share) navigator.share({ text }).catch(() => {});
   else { navigator.clipboard.writeText(text).catch(() => {}); toast("Share text copied"); }
@@ -2206,21 +2206,21 @@ $("fabNew").onclick = () => {
 };
 async function fabSendInvite(){
   const code = normalizeInvite($("fabCodeInput").value);
-  if (!code){ toast("Valid 6-character code ivvu bro"); return; }
+  if (!code){ toast("Please enter a valid 6-character code"); return; }
   closeModal();
   invitePopup(code, true);
 }
 async function invitePopup(code, alreadyConfirmed){
   code = normalizeInvite(code);
   if (!code) return;
-  if (code === myShortCode()){ toast("Adi nee code eh bro 😄"); return; }
+  if (code === myShortCode()){ toast("That is your own invite code"); return; }
   const existing = Object.keys(peers).find(c =>
     c === code || shortCode(c) === code);
   if (existing){ openChat(existing); return; }
   if (!alreadyConfirmed){
     showModal(`<h3>💬 Send invite?</h3>
       <p>Invite code <b style="color:var(--text);font-size:19px;letter-spacing:2px">${esc(code)}</b>
-      ki private chat invite pampala?</p>
+      Send a private chat invite to this code?</p>
       <div class="row mt">
         <button class="btn ghost" onclick="closeModal()">Cancel</button>
         <button class="btn mint" onclick="invitePopup('${code}', true)">Send invite</button>
@@ -2229,7 +2229,7 @@ async function invitePopup(code, alreadyConfirmed){
   }
   closeModal();
   await sendChatRequest(code);
-  toast("✅ Invite sent — vaallu accept cheyyagane chat open avuthundi");
+  toast("Invite sent. The chat opens once they accept.");
   goHome();
 }
 window.__mokuInvite = function(code){ invitePopup(code, false); };
@@ -2413,7 +2413,7 @@ $("profileAvatar").style.cursor = "pointer";
 $("profileAvatar").onclick = () => {
   const dp = localStorage.getItem("moku_dp");
   showModal(`<h3>📷 Profile picture</h3>
-    <p>WhatsApp lane nee DP pettuko. Chat chese vaallaki kanipisthundi.</p>
+    <p>Set a profile picture. People you chat with will see it.</p>
     <button class="menuItem" onclick="pickDp()">🖼️&nbsp; ${dp ? "Change" : "Set"} profile picture</button>
     ${dp ? `<button class="menuItem" onclick="closeModal();viewDp(me.name, localStorage.getItem('moku_dp'))">👁️&nbsp; View DP</button>
     <button class="menuItem" style="color:var(--danger)" onclick="removeDp()">🗑️&nbsp; Remove DP</button>` : ""}
@@ -2512,7 +2512,7 @@ async function autoUpdateCheck(){
         (window.__mokuCallActive && window.__mokuCallActive());
       if (!busyApk && tried !== String(info.apkVersion)){
         sessionStorage.setItem("moku_apk_tried", String(info.apkVersion));
-        toast("✨ MoKu update ready — Install nokku bro");
+        toast("A MoKu update is ready. Tap Install to apply it.");
         Native.installApkUpdate(info.apkUrl ||
           (UPDATE_BASE + "moku.apk.b64"));
         return;
@@ -2620,7 +2620,7 @@ async function startCall(video){
     endCall(false);
     if (Native && Native.requestCallPermissions){
       pendingCallVideo = video;
-      toast("Allow microphone" + (video ? " + camera" : "") + " permission bro");
+      toast("Please allow microphone" + (video ? " and camera" : "") + " access");
       Native.requestCallPermissions(video);
     } else toast("Camera/microphone permission needed for calls");
   }
@@ -2632,7 +2632,7 @@ window.__mokuPermResult = function(granted){
     setTimeout(() => startCall(v), 350);
   } else {
     pendingCallVideo = null;
-    if (!granted) toast("Permission ivvakapothe call avvadu bro");
+    if (!granted) toast("Call permission was not granted");
   }
 };
 async function acceptCall(){
@@ -2662,8 +2662,7 @@ async function acceptCall(){
     endCall(true);
     if (Native && Native.requestCallPermissions)
       Native.requestCallPermissions(video);
-    toast("Allow microphone" + (video ? " + camera" : "") +
-      " permission, tarvata call cheyyi bro");
+    toast("Please allow microphone" + (video ? " and camera" : "") + " access, then try the call again");
   }
 }
 function endCall(notifyPeer){
@@ -2794,12 +2793,21 @@ async function startApp(){
 }
 window.__mokuBack = function(){
   if ($("viewer").classList.contains("show")){
-    $("viewer").classList.remove("show"); return true;
+    $("viewerX").click(); return true;
   }
   if ($("modal").classList.contains("show")){ closeModal(); return true; }
+  if ($("stickerPanel").classList.contains("show")){
+    $("stickerPanel").classList.remove("show"); return true;
+  }
+  if ($("attachMenu").classList.contains("show")){
+    $("attachMenu").classList.remove("show"); return true;
+  }
+  if ($("replyBar").classList.contains("show")){
+    replyingTo = null; $("replyBar").classList.remove("show"); return true;
+  }
   if ($("chatScreen").classList.contains("active")){ goHome(); return true; }
   if ($("settingsScreen").classList.contains("active")){ goHome(); return true; }
-  return false;
+  return false; // home screen: Android may close the app
 };
 (async function init(){
   setTimeout(() => $("splash").classList.add("hide"), 3500); // safety
