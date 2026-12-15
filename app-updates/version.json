@@ -1,8 +1,8 @@
 {
-  "version": "1.8.0",
-  "notes": "Complete fix: requests, messages, DP, updates, back button, premium UI",
+  "version": "1.9.0",
+  "notes": "Premium animated UI, keyboard-safe chat header, cleaner chat screen",
   "bundleUrl": "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/bundle.html",
-  "sha256": "1abccfb8bf6c6effa07281e3967289cb38174f052c61ffc1c23bdfc865a6df90",
-  "apkVersion": 10,
+  "sha256": "62be3ef60b681ed5d87b0527386e6b0c6daf8fdeb14516ddc011449d02243851",
+  "apkVersion": 11,
   "apkUrl": "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/moku.apk.b64"
 }
