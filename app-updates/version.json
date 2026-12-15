@@ -1,8 +1,8 @@
 {
-  "version": "2.0.3",
-  "notes": "Header sits directly below status bar, no gap",
+  "version": "2.0.4",
+  "notes": "Automatic in-app updates from the app itself",
   "bundleUrl": "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/bundle.html",
-  "sha256": "7f7e055115a6ab7c8d48e207062c8e02782033fe187c2215368e204926ab129e",
-  "apkVersion": 15,
+  "sha256": "3e613614aa3d78357da02ce7e5964f86dbe8b3ec72e14512570f5e65b8b46b17",
+  "apkVersion": 16,
   "apkUrl": "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/moku.apk.b64"
 }

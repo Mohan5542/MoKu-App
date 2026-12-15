@@ -198,6 +198,58 @@ public class MainActivity extends Activity {
         }
 
         webView.loadUrl("https://moku.app/");
+        startNativeUpdateChecker();
+    }
+
+    private int updatePromptedFor = 0;
+
+    /** Native update check, independent of the web bundle: every 60s the
+     *  app itself asks the update server; a newer version shows an
+     *  Install dialog right inside the app. No manual APK installs. */
+    private void startNativeUpdateChecker() {
+        new Thread(() -> {
+            while (!isFinishing()) {
+                try {
+                    HttpURLConnection conn = (HttpURLConnection) new URL(
+                            "https://raw.githubusercontent.com/Mohan5542/"
+                            + "MoKu-App/main/app-updates/version.json?t="
+                            + System.currentTimeMillis()).openConnection();
+                    conn.setConnectTimeout(15000);
+                    conn.setReadTimeout(15000);
+                    ByteArrayOutputStream data = new ByteArrayOutputStream();
+                    try (InputStream in = conn.getInputStream()) {
+                        byte[] buf = new byte[8192]; int n;
+                        while ((n = in.read(buf)) > 0) data.write(buf, 0, n);
+                    }
+                    org.json.JSONObject info = new org.json.JSONObject(
+                            data.toString("UTF-8"));
+                    int apkVersion = info.optInt("apkVersion", 0);
+                    String apkUrl = info.optString("apkUrl", "");
+                    int mine = getPackageManager()
+                            .getPackageInfo(getPackageName(), 0).versionCode;
+                    if (apkVersion > mine && !apkUrl.isEmpty()
+                            && updatePromptedFor != apkVersion) {
+                        updatePromptedFor = apkVersion;
+                        runOnUiThread(() -> {
+                            if (isFinishing()) return;
+                            new android.app.AlertDialog.Builder(this)
+                                .setTitle("Update ready")
+                                .setMessage("A new MoKu version is ready. "
+                                    + "Tap Install and confirm on the "
+                                    + "Android screen. Your chats, code "
+                                    + "and stickers stay safe.")
+                                .setPositiveButton("Install now",
+                                    (d, w) -> new Bridge()
+                                        .installApkUpdate(apkUrl))
+                                .setNegativeButton("Later", null)
+                                .show();
+                        });
+                    }
+                } catch (Exception ignored) { }
+                try { Thread.sleep(60000); }
+                catch (InterruptedException e) { return; }
+            }
+        }).start();
     }
 
     private String inviteCodeFromIntent(Intent intent) {
