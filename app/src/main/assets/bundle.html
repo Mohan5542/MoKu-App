@@ -20,7 +20,7 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);
              radial-gradient(700px 420px at -10% 110%,rgba(46,230,168,.14),transparent 60%),var(--bg)}
 .screen{flex:1;display:none;flex-direction:column;min-height:0}
 .screen.active{display:flex}
-.topbar{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;
+.topbar{display:flex;align-items:center;gap:12px;padding:10px 16px;
   border-bottom:1px solid var(--line);background:rgba(10,14,36,.72);backdrop-filter:blur(10px)}
 .logo{width:42px;height:42px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;
   background:linear-gradient(135deg,var(--violet),#4a2fd6 55%,#173a8f);font-weight:800;font-size:19px;
@@ -697,7 +697,7 @@ html,body{background:var(--bg)}
 <input type="file" id="filePicker" style="display:none">
 <script>
 "use strict";
-const BUNDLE_VERSION = "2.0.2";
+const BUNDLE_VERSION = "2.0.3";
 const UPDATE_BASE = "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/";
 const BROKERS = [
   "wss://broker.emqx.io:8084/mqtt",

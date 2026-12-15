@@ -85,13 +85,13 @@ public class MainActivity extends Activity {
         startKeepAlive();
 
         webView = new WebView(this);
-        webView.setBackgroundColor(0xFF0A0D1C);
-        getWindow().setStatusBarColor(0xFF0A0D1C);
-        getWindow().setNavigationBarColor(0xFF0A0D1C);
+        webView.setBackgroundColor(0xFF10142A);
+        getWindow().setStatusBarColor(0xFF10142A);
+        getWindow().setNavigationBarColor(0xFF10142A);
         // Android 15 edge-to-edge: keep content below the status bar and
         // above the navigation bar, always.
         android.widget.FrameLayout root = new android.widget.FrameLayout(this);
-        root.setBackgroundColor(0xFF0A0D1C);
+        root.setBackgroundColor(0xFF10142A);
         root.addView(webView, new android.widget.FrameLayout.LayoutParams(
                 android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
                 android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
