@@ -25,8 +25,6 @@ html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);
 .logo{width:42px;height:42px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;
   background:linear-gradient(135deg,var(--violet),#4a2fd6 55%,#173a8f);font-weight:800;font-size:19px;
   box-shadow:0 6px 18px rgba(124,92,255,.45);position:relative}
-.logo:after{content:"";position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;border-radius:50%;
-  background:var(--mint);border:2.5px solid var(--bg)}
 .topbar h1{font-size:20px;margin:0;letter-spacing:.3px}
 .topbar .sub{font-size:12px;color:var(--muted);margin-top:1px}
 .iconbtn{margin-left:auto;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);
@@ -58,9 +56,6 @@ label{font-size:13px;color:var(--muted);display:block;margin:0 0 7px 2px}
 .avatar{width:50px;height:50px;border-radius:16px;flex:none;display:flex;align-items:center;justify-content:center;
   font-size:20px;font-weight:800;color:#fff;background:linear-gradient(135deg,#ff5c8a,#7c5cff)}
 .avatarWrap{position:relative;flex:none}
-.presenceDot{position:absolute;right:-2px;bottom:-2px;width:13px;height:13px;border-radius:50%;
-  background:#5a6285;border:2.5px solid var(--bg)}
-.presenceDot.on{background:var(--mint)}
 .chatitem .nm{font-weight:700;font-size:16px}
 .chatitem .last{color:var(--muted);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
 .chatitem .when{margin-left:auto;color:var(--muted);font-size:11.5px;flex:none;text-align:right}
@@ -220,8 +215,6 @@ label{font-size:13px;color:var(--muted);display:block;margin:0 0 7px 2px}
 .wave{display:flex;align-items:center;gap:2.5px;flex:1;height:30px}
 .wave i{flex:1;background:rgba(255,255,255,.55);border-radius:99px;min-height:4px}
 .connPill{display:inline-flex;align-items:center;gap:6px}
-.connPill i{width:8px;height:8px;border-radius:50%;background:#ffb02e;display:inline-block}
-.connPill.on i{background:var(--mint)}
 /* v1.3 WhatsApp-style chat */
 #msgs{background-image:radial-gradient(rgba(255,255,255,.045) 1.2px,transparent 1.3px);
   background-size:22px 22px}
@@ -390,6 +383,10 @@ body{background:radial-gradient(900px 600px at 85% -10%,#1d2a6b 0%,transparent 5
   text-shadow:0 2px 8px rgba(0,0,0,.8)}
 .center{text-align:center}
 .mt{margin-top:14px}
+/* v1.8 final polish */
+.searchBox input{background:transparent!important;border:none!important;
+  padding:11px 0!important;box-shadow:none!important}
+.logo{position:relative}
 </style>
 </head>
 <body>
@@ -411,7 +408,7 @@ body{background:radial-gradient(900px 600px at 85% -10%,#1d2a6b 0%,transparent 5
 
   <!-- LOCK -->
   <div class="screen" id="lockScreen">
-    <div class="logo">M</div>
+    <div class="logo"><svg viewBox="0 0 48 48" width="26" height="26"><path d="M24 4a20 20 0 1 0 12.6 35.7L44 44l-2.2-7.1A20 20 0 0 0 24 4Z" fill="#fff"/><circle cx="15" cy="24" r="3.2" fill="#00a884"/><circle cx="24" cy="24" r="3.2" fill="#00a884"/><circle cx="33" cy="24" r="3.2" fill="#00a884"/></svg></div>
     <h1 style="margin:0">MoKu</h1>
     <p class="small">Enter your PIN to open</p>
     <div class="pinDots" id="pinDots"><i></i><i></i><i></i><i></i></div>
@@ -421,8 +418,8 @@ body{background:radial-gradient(900px 600px at 85% -10%,#1d2a6b 0%,transparent 5
   <!-- HOME: chats list only -->
   <div class="screen" id="homeScreen">
     <div class="topbar">
-      <div class="logo">M</div>
-      <div><h1>MoKu</h1><div class="sub connPill" id="connStatus"><i></i>Connecting…</div></div>
+      <div class="logo"><svg viewBox="0 0 48 48" width="24" height="24"><path d="M24 4a20 20 0 1 0 12.6 35.7L44 44l-2.2-7.1A20 20 0 0 0 24 4Z" fill="#fff"/><circle cx="15" cy="24" r="3.2" fill="#00a884"/><circle cx="24" cy="24" r="3.2" fill="#00a884"/><circle cx="33" cy="24" r="3.2" fill="#00a884"/></svg></div>
+      <div><h1>MoKu</h1><div class="sub connPill" id="connStatus">Connecting…</div></div>
       <button class="iconbtn" id="settingsBtn" title="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z"/></svg></button>
     </div>
     <div class="searchBox"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#8696a0" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="chatSearch" type="text" placeholder="Search chats"></div>
@@ -441,7 +438,7 @@ body{background:radial-gradient(900px 600px at 85% -10%,#1d2a6b 0%,transparent 5
   <div class="screen" id="chatScreen">
     <div class="topbar" id="chatHead">
       <button class="iconbtn" id="backBtn" style="margin:0">←</button>
-      <div class="avatarWrap"><div class="avatar" id="chatAvatar">?</div><div class="presenceDot" id="chatPresence"></div></div>
+      <div class="avatarWrap"><div class="avatar" id="chatAvatar">?</div></div>
       <div style="min-width:0"><div class="nm" id="chatName">—</div><div class="st" id="chatStatus">offline</div></div>
       <div class="headBtns">
         <button id="videoCallBtn" title="Video call">🎥</button>
@@ -493,7 +490,7 @@ body{background:radial-gradient(900px 600px at 85% -10%,#1d2a6b 0%,transparent 5
   <!-- SETTINGS -->
   <div class="screen" id="settingsScreen">
     <div class="topbar">
-      <div class="logo">M</div>
+      <div class="logo"><svg viewBox="0 0 48 48" width="24" height="24"><path d="M24 4a20 20 0 1 0 12.6 35.7L44 44l-2.2-7.1A20 20 0 0 0 24 4Z" fill="#fff"/><circle cx="15" cy="24" r="3.2" fill="#00a884"/><circle cx="24" cy="24" r="3.2" fill="#00a884"/><circle cx="33" cy="24" r="3.2" fill="#00a884"/></svg></div>
       <div><h1 style="font-size:18px">Settings</h1><div class="sub" id="versionLabel">MoKu</div></div>
     </div>
     <div class="scroll">
@@ -594,7 +591,7 @@ body{background:radial-gradient(900px 600px at 85% -10%,#1d2a6b 0%,transparent 5
 <input type="file" id="filePicker" style="display:none">
 <script>
 "use strict";
-const BUNDLE_VERSION = "1.7.2";
+const BUNDLE_VERSION = "1.8.0";
 const UPDATE_BASE = "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/";
 const BROKERS = [
   "wss://broker.emqx.io:8084/mqtt",
@@ -964,7 +961,7 @@ async function publishAll(topic, payloadStr){
 function updateConnStatus(){
   const n = relays.filter(r => r.connected).length;
   const el = $("connStatus");
-  el.innerHTML = "<i></i>" + (n
+  el.textContent = (n
     ? "Connected privately · end-to-end encrypted"
     : "Connecting… check internet");
   el.classList.toggle("on", !!n);
@@ -1084,8 +1081,10 @@ async function onChatRequest(data){
 }
 async function acceptRequest(code){
   const req = pendingReqs[code]; if (!req) return;
-  peers[code] = { code, name: req.name, pubJwk: req.pubJwk,
-    addedAt: Date.now(), unread: 0 };
+  peers[code] = { ...(peers[code] || {}), code, name: req.name,
+    pubJwk: req.pubJwk,
+    addedAt: (peers[code] || {}).addedAt || Date.now(),
+    unread: (peers[code] || {}).unread || 0 };
   delete pendingReqs[code]; delete sentReqs[code];
   delete sentReqs[shortCode(code)];
   savePeers(); saveReqs(); syncPeerNames();
@@ -1103,10 +1102,13 @@ async function onChatAccept(data){
   if (!data.from || !data.pub) return;
   const realCode = await codeFromPubJwk(data.pub);
   if (realCode !== data.from) return;
-  if (!sentReqs[data.from] && !peers[data.from]) return; // we never asked them
+  if (!sentReqs[data.from] && !sentReqs[shortCode(data.from)] &&
+      !peers[data.from]) return; // we never asked them
   const isNew = !peers[data.from];
-  peers[data.from] = { code: data.from, name: data.name || "Friend",
-    pubJwk: data.pub, addedAt: Date.now(),
+  peers[data.from] = { ...(peers[data.from] || {}), code: data.from,
+    name: data.name || (peers[data.from] || {}).name || "Friend",
+    pubJwk: data.pub,
+    addedAt: (peers[data.from] || {}).addedAt || Date.now(),
     unread: (peers[data.from] || {}).unread || 0 };
   delete sentReqs[data.from]; delete sentReqs[shortCode(data.from)];
   delete pendingReqs[data.from];
@@ -1527,7 +1529,7 @@ function renderChatList(){
     const waiting = sentReqs[code] && !last;
     return `<div class="chatitem" onclick="openChat('${code}')">
       <div class="avatarWrap"><div class="avatar" onclick="event.stopPropagation();viewDp('${esc(p.name)}', peers['${code}'].dp)">${avatarInner(p.name, p.dp)}</div>
-      <div class="presenceDot ${presence[code] ? "on" : ""}" data-presence="${code}"></div></div>
+</div>
       <div style="min-width:0">
         <div class="nm">${esc(p.name)}</div>
         <div class="last">${waiting ? "Request sent — waiting for accept…"
@@ -1546,7 +1548,6 @@ function refreshPresenceUI(code){
 }
 function updateChatHeadStatus(){
   const on = presence[currentChat];
-  $("chatPresence").classList.toggle("on", !!on);
   const st = $("chatStatus");
   st.textContent = on ? "online · encrypted 🔒"
     : lastSeen[currentChat]

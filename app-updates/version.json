@@ -1,8 +1,8 @@
 {
-  "version": "1.7.2",
-  "notes": "Update delivery fix and profile picture sync fix",
+  "version": "1.8.0",
+  "notes": "Complete fix: requests, messages, DP, updates, back button, premium UI",
   "bundleUrl": "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/bundle.html",
-  "sha256": "6f258c83bb9ccce2b1089e1d55519bfb1f262bef2fe6b0582648a61ad92e7597",
-  "apkVersion": 9,
+  "sha256": "1abccfb8bf6c6effa07281e3967289cb38174f052c61ffc1c23bdfc865a6df90",
+  "apkVersion": 10,
   "apkUrl": "https://raw.githubusercontent.com/Mohan5542/MoKu-App/main/app-updates/moku.apk.b64"
 }
